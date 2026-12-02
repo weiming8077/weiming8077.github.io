@@ -7,7 +7,7 @@
   "rechargeable": "Yes",
   "nominal_voltage_v": "3.7",
   "rated_capacity_mah": "500",
-  "dimensions_mm": "14.0 x 50.0 mm",
+  "dimensions_mm": "14 x 50 mm",
   "critical_raw_materials": "@li.critical_raw_materials",
   "hazardous_substances": "@li.hazardous_substances",
   "extinguishing_agent": "@li.extinguishing_agent",
@@ -18,13 +18,13 @@
   "waste_treatment_safety": "@li.waste_treatment_safety",
   "symbols_meaning": "@li.symbols_meaning",
   "environment_health_impacts": "@li.environment_health_impacts",
-  "doc_reference": "Battery Information Sheet - HYLN IMR14500-500mAh",
+  "doc_reference": "Battery Information Sheet - HYLN Li-ion series",
   "doc_url": "https://weiming8077.github.io/docs/li-info.html",
   "ce_status": "See manufacturer CE/EMC certificate (Henan Hengyi)",
   "due_diligence_applicable": "no",
   "due_diligence_report": "不适用 / Not applicable",
   "article_number": "",
-  "data_note": "型号与重量来自用户提供的重量表；其余空白项须依据真实规格书/检测资料填写",
+  "data_note": "技术参数来自电池型号与重量尺寸对照表",
   "company": {
     "manufacturer": "Henan Hengyi lithium energy technology Co., Ltd.",
     "brand": "HYLN",
@@ -47,5 +47,37 @@
       "short_code": "14500261203",
       "status": "release"
     }
-  ]
+  ],
+  "mass_display": "16.4 ± 0.5 g",
+  "dimensions_display": "Φ14*50mm",
+  "heavy_metals": {
+    "report_no": "JIYA-241219007RR-01",
+    "lab": "JIYA Laboratories",
+    "date": "2025-04-01",
+    "method": "IEC 62321-5:2013 & IEC 62321-4:2013+AMD1:2017 CSV; analysis performed by ICP-OES",
+    "rows": [
+      {
+        "item": "Lead (Pb)",
+        "limit": "0.01",
+        "unit": "%",
+        "mdl": "0.0002",
+        "result": "ND"
+      },
+      {
+        "item": "Cadmium (Cd)",
+        "limit": "0.002",
+        "unit": "%",
+        "mdl": "0.0002",
+        "result": "ND"
+      },
+      {
+        "item": "Mercury (Hg)",
+        "limit": "0.0005",
+        "unit": "%",
+        "mdl": "0.0002",
+        "result": "ND"
+      }
+    ],
+    "conclusion": "Pass"
+  }
 }
