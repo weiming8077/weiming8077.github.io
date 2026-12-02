@@ -8,16 +8,16 @@
   "nominal_voltage_v": "3.7",
   "rated_capacity_mah": "1200",
   "dimensions_mm": "18.0 x 65.0 mm",
-  "critical_raw_materials": "Lithium manganate (30-34%), graphite, copper, aluminum",
-  "hazardous_substances": "Lithium hexafluorophosphate (13-18%, electrolyte), flammable organic electrolyte",
-  "extinguishing_agent": "Use extinguishing measures appropriate to local circumstances and the surrounding environment. Non-professionals should not attempt to extinguish a thermal-runaway battery fire.",
-  "instructions_safety": "Do not disassemble, crush, short-circuit, reverse polarity, or expose to fire or high temperature - the battery may explode or burn. Store in a cool, dry, ventilated place, locked and out of reach of children.",
-  "waste_prevention": "本产品不得作为未分类城市垃圾处置，请单独收集回收。",
-  "separate_collection": "不得与生活垃圾混投，须单独收集。",
-  "collection_return_points": "请遵循当地废弃电气电子产品回收体系，送至指定回收点。",
-  "waste_treatment_safety": "避免物理损伤，禁止拆解、焚烧或短路。",
-  "symbols_meaning": "带叉垃圾桶标志：须单独收集，不得随生活垃圾处置。",
-  "environment_health_impacts": "含锂、铜、铝等金属及有机电解液，需专业回收处理。",
+  "critical_raw_materials": "@li.critical_raw_materials",
+  "hazardous_substances": "@li.hazardous_substances",
+  "extinguishing_agent": "@li.extinguishing_agent",
+  "instructions_safety": "@li.instructions_safety",
+  "waste_prevention": "@li.waste_prevention",
+  "separate_collection": "@li.separate_collection",
+  "collection_return_points": "@li.collection_return_points",
+  "waste_treatment_safety": "@li.waste_treatment_safety",
+  "symbols_meaning": "@li.symbols_meaning",
+  "environment_health_impacts": "@li.environment_health_impacts",
   "doc_reference": "Battery Information Sheet - HYLN Li-ion series",
   "doc_url": "https://weiming8077.github.io/docs/li-info.html",
   "ce_status": "See manufacturer CE/EMC certificate (Henan Hengyi)",
@@ -45,7 +45,7 @@
       "manufacture_date": "2026-12-03",
       "url": "HTTPS://WEIMING8077.GITHUB.IO/181200261203",
       "short_code": "181200261203",
-      "status": "demo"
+      "status": "release"
     }
   ]
 }
