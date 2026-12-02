@@ -18,6 +18,18 @@
     return (TRANSLATIONS[language] && TRANSLATIONS[language][key]) || TRANSLATIONS.en[key] || key;
   }
 
+  // 内容多语言：数据中以 @ 开头的值（如 @li.instructions_safety）按当前语言从 CONTENT_I18N 取译文，
+  // 缺语言时回退英文，未找到键则显示原文，保证旧数据兼容
+  function localize(value) {
+    if (typeof value === 'string' && value.startsWith('@')) {
+      const key = value.slice(1);
+      const pack = (typeof CONTENT_I18N !== 'undefined') ? CONTENT_I18N : {};
+      const translated = (pack[language] && pack[language][key]) || (pack.en && pack.en[key]);
+      return translated || '';
+    }
+    return value;
+  }
+
   function initLanguages() {
     const select = $('language');
     select.replaceChildren();
@@ -36,6 +48,7 @@
   }
 
   function row(label, value, options = {}) {
+    value = localize(value);
     const wrapper = document.createElement('div');
     wrapper.className = 'data-row';
     const term = document.createElement('dt');
