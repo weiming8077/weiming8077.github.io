@@ -1,1 +1,7 @@
-[{"model_code":"BY-NM-AA-0100","sales_model":"AA100mAh","batches":2}]
+[
+  {
+    "model_code": "BY-NM-0040",
+    "sales_model": "40mAh",
+    "batches": 1
+  }
+]
