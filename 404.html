@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#171b1d">
+  <meta name="description" content="BOYAN battery digital product information">
+  <title>BOYAN — Battery information</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="logic.js" defer></script>
+  <script src="translations.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to product information</a>
+  <header class="topbar">
+    <a class="wordmark" href="#" aria-label="BOYAN">BOYAN<span>POWER SUPPLY</span></a>
+    <div class="top-actions">
+      <button id="print" class="print-button" type="button" aria-label="Print"></button>
+      <label class="language-control">
+        <span class="sr-only" id="language-label">Language</span>
+        <select id="language" aria-labelledby="language-label"></select>
+      </label>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner" role="note" hidden>
+    <span class="demo-dot" aria-hidden="true"></span>
+    <strong id="demo-title"></strong>
+    <span id="demo-note"></span>
+  </div>
+
+  <main id="content">
+    <div id="loading" class="status-view" role="status">
+      <span class="loader" aria-hidden="true"></span>
+      <p id="loading-text">Loading product information…</p>
+    </div>
+
+    <section id="error" class="status-view error-view" role="alert" hidden>
+      <span class="error-code">ERR / DATA</span>
+      <h1 id="error-title"></h1>
+      <p id="error-message"></p>
+    </section>
+
+    <article id="product" hidden>
+      <section class="hero" aria-labelledby="product-title">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow" id="subtitle"></p>
+          <h1 id="product-title"></h1>
+          <p class="chemistry" id="hero-chemistry"></p>
+        </div>
+        <div class="cell-visual" aria-hidden="true">
+          <div class="cell-cap"></div>
+          <div class="cell-body"><span>BOYAN</span><small>NI-MH</small></div>
+          <div class="cell-base"></div>
+        </div>
+        <dl class="hero-batch">
+          <div><dt id="hero-batch-label"></dt><dd id="hero-batch"></dd></div>
+          <div><dt id="hero-date-label"></dt><dd id="hero-date"></dd></div>
+        </dl>
+        <div class="scroll-cue" aria-hidden="true"><span></span>01—06</div>
+      </section>
+
+      <nav class="section-nav" aria-label="Product information sections">
+        <a href="#identity" data-nav="identity"><span>01</span><b></b></a>
+        <a href="#technical" data-nav="technical"><span>02</span><b></b></a>
+        <a href="#materials" data-nav="materials"><span>03</span><b></b></a>
+        <a href="#safety" data-nav="safety"><span>04</span><b></b></a>
+        <a href="#manufacturer" data-nav="manufacturer"><span>05</span><b></b></a>
+        <a href="#compliance" data-nav="compliance"><span>06</span><b></b></a>
+      </nav>
+
+      <div id="sections" class="sections"></div>
+      <footer class="page-footer">
+        <div class="footer-mark">B<span>+</span></div>
+        <p id="passport-note"></p>
+        <p id="source-note"></p>
+        <p class="footer-legal">XINXIANG BOYAN POWER SUPPLY CO., LTD<br>BOYAN / NI-MH / PRODUCT DATA</p>
+      </footer>
+    </article>
+  </main>
+  <noscript><div class="noscript">JavaScript is required to load this product information.</div></noscript>
+</body>
+</html>
