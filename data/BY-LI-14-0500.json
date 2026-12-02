@@ -1,0 +1,47 @@
+{
+  "model_code": "BY-LI-14-0500",
+  "sales_model": "14500 500mAh",
+  "chemistry": "Li-ion",
+  "category": "Portable battery",
+  "mass_g": "16",
+  "rechargeable": "Yes",
+  "nominal_voltage_v": "",
+  "rated_capacity_mah": "",
+  "dimensions_mm": "",
+  "critical_raw_materials": "",
+  "hazardous_substances": "",
+  "extinguishing_agent": "",
+  "instructions_safety": "",
+  "waste_prevention": "",
+  "separate_collection": "",
+  "collection_return_points": "",
+  "waste_treatment_safety": "",
+  "symbols_meaning": "",
+  "environment_health_impacts": "",
+  "doc_reference": "",
+  "doc_url": "",
+  "ce_status": "",
+  "due_diligence_applicable": "",
+  "due_diligence_report": "",
+  "article_number": "",
+  "data_note": "型号与重量来自用户提供的重量表；其余空白项须依据真实规格书/检测资料填写",
+  "company": {
+    "manufacturer": "XINXIANG BOYAN POWER SUPPLY CO., LTD",
+    "brand": "BOYAN",
+    "legal_address": "1308, Bldg A1, Fengshengheyuan, Huixian, Henan, China",
+    "manufacturing_place": "China",
+    "email": "yangguang@xinxiangboyan.com",
+    "phone": "18737320261",
+    "website": "http://www.xinxiangboyan.com"
+  },
+  "batches": [
+    {
+      "model_code": "BY-LI-14-0500",
+      "batch": "B202612",
+      "manufacture_date": "2026-12-03",
+      "url": "HTTPS://WEIMING8077.GITHUB.IO/14500261203",
+      "short_code": "14500261203",
+      "status": "demo"
+    }
+  ]
+}
