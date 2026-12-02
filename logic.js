@@ -37,9 +37,10 @@
       const month = Number(date.slice(2, 4));
       const day = Number(date.slice(4, 6));
       if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+      const lithium = ['10', '14', '16', '18', '21', '26'].includes(prefix);
       const modelCode = prefix === 'B'
         ? `BY-NM-${capacity.padStart(4, '0')}`
-        : `BY-NM-${prefix}-${capacity.padStart(4, '0')}`;
+        : `BY-${lithium ? 'LI' : 'NM'}-${prefix}-${capacity.padStart(4, '0')}`;
       return {
         model_code: modelCode,
         manufacture_date: `20${date.slice(0, 2)}-${date.slice(2, 4)}-${date.slice(4, 6)}`,
