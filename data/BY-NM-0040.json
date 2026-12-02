@@ -8,16 +8,16 @@
   "nominal_voltage_v": "1.2",
   "rated_capacity_mah": "40",
   "dimensions_mm": "14 x 50 mm",
-  "critical_raw_materials": "Nickel (NiOH/NiOOH), rare-earth hydrogen-storage alloy (LaNi5), iron, graphite",
-  "hazardous_substances": "Potassium hydroxide (KOH, corrosive electrolyte, pH>14), sodium hydroxide (NaOH)",
-  "extinguishing_agent": "Water spray, carbon dioxide, dry chemical or foam. For bulk fires: METL-X, dry sand, dry dolomite or soda ash.",
-  "instructions_safety": "Use only the recommended battery type. Keep out of reach of children. Do not swallow, immerse in water, throw into fire, short-circuit, open or disassemble. Avoid deep discharge. Store below 25C in a ventilated place away from moisture, heat and open flame. Temperatures above 70C may cause leakage or rupture.",
-  "waste_prevention": "遵循单独收集，减少不必要的废弃物；详见废弃物管理信息页。",
-  "separate_collection": "镍氢电池不得与未分类生活垃圾一同处置，须单独收集。",
-  "collection_return_points": "送至指定收集点或退回销售商。",
-  "waste_treatment_safety": "保持原包装，禁止拆解、焚烧或短路；按 ADR/RID/IMDG 规则包装运输。",
-  "symbols_meaning": "带叉垃圾桶标志：表示该产品须单独收集，不得随生活垃圾处置。",
-  "environment_health_impacts": "含镍、稀土、铁等金属，随意丢弃可能渗入土壤和地下水，危害环境与人体健康。",
+  "critical_raw_materials": "@nimh.critical_raw_materials",
+  "hazardous_substances": "@nimh.hazardous_substances",
+  "extinguishing_agent": "@nimh.extinguishing_agent",
+  "instructions_safety": "@nimh.instructions_safety",
+  "waste_prevention": "@nimh.waste_prevention",
+  "separate_collection": "@nimh.separate_collection",
+  "collection_return_points": "@nimh.collection_return_points",
+  "waste_treatment_safety": "@nimh.waste_treatment_safety",
+  "symbols_meaning": "@nimh.symbols_meaning",
+  "environment_health_impacts": "@nimh.environment_health_impacts",
   "doc_reference": "EU Declaration of Conformity - Ni-MH Rechargeable Batteries (2026-01-01)",
   "doc_url": "https://weiming8077.github.io/docs/nimh-doc.html",
   "ce_status": "CE marked - EU Declaration of Conformity signed 2026-01-01",
@@ -45,7 +45,7 @@
       "manufacture_date": "2026-12-03",
       "url": "HTTPS://WEIMING8077.GITHUB.IO/B40261203",
       "short_code": "B40261203",
-      "status": "demo"
+      "status": "release"
     }
   ]
 }
