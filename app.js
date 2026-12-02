@@ -109,6 +109,17 @@
     $('hero-batch').textContent = batch.batch;
     $('hero-date').textContent = batch.manufacture_date;
     const company = model.company || {};
+    const brand = company.brand || 'BOYAN';
+    const chemLabel = (company.chemistry_label || model.chemistry || 'Ni-MH').toUpperCase();
+    document.querySelector('.wordmark').firstChild.textContent = company.wordmark_main || brand;
+    $('brand-sub').textContent = company.wordmark_sub !== undefined ? company.wordmark_sub : 'POWER SUPPLY';
+    $('brand-sub').hidden = !$('brand-sub').textContent;
+    document.title = `${brand} ${model.sales_model} — ${t('title')}`;
+    $('cell-brand').textContent = brand;
+    $('cell-chem').textContent = chemLabel;
+    $('footer-mark').textContent = brand.charAt(0);
+    $('footer-company').textContent = company.footer_legal || company.manufacturer || '';
+    $('footer-tags').textContent = `${brand} / ${chemLabel} / PRODUCT DATA`;
     const sections = [
       section('identity', 0, [
         [t('model'), model.sales_model], [t('modelCode'), model.model_code],
