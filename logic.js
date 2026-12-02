@@ -5,8 +5,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const languages = ['bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga', 'hr', 'hu', 'it', 'lt', 'lv', 'mt', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv', 'zh', 'ru'];
 
-  // 尺寸代号按长度降序排列，避免 AA 抢先匹配 AAA
-  const SIZE_PREFIXES = ['23AAA', '13AAA', '23AA', '13AA', 'AAA', 'AA', '18', '14', '16', '21', '26', '10'];
+  // 尺寸代号按长度降序排列，避免 AA 抢先匹配 AAA；B 代表纽扣电池
+  const SIZE_PREFIXES = ['23AAA', '13AAA', '23AA', '13AA', 'AAA', 'AA', '18', '14', '16', '21', '26', '10', 'B'];
 
   function detectLanguage(locale) {
     const language = String(locale || '').toLowerCase().split('-')[0];
@@ -37,8 +37,11 @@
       const month = Number(date.slice(2, 4));
       const day = Number(date.slice(4, 6));
       if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+      const modelCode = prefix === 'B'
+        ? `BY-NM-${capacity.padStart(4, '0')}`
+        : `BY-NM-${prefix}-${capacity.padStart(4, '0')}`;
       return {
-        model_code: `BY-NM-${prefix}-${capacity.padStart(4, '0')}`,
+        model_code: modelCode,
         manufacture_date: `20${date.slice(0, 2)}-${date.slice(2, 4)}-${date.slice(4, 6)}`,
         short_code: code
       };
