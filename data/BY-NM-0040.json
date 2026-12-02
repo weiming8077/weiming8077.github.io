@@ -7,7 +7,7 @@
   "rechargeable": "Yes",
   "nominal_voltage_v": "1.2",
   "rated_capacity_mah": "40",
-  "dimensions_mm": "14 x 50 mm",
+  "dimensions_mm": "11.6 x 5.3 mm",
   "critical_raw_materials": "@nimh.critical_raw_materials",
   "hazardous_substances": "@nimh.hazardous_substances",
   "extinguishing_agent": "@nimh.extinguishing_agent",
@@ -24,7 +24,7 @@
   "due_diligence_applicable": "no",
   "due_diligence_report": "不适用 / Not applicable",
   "article_number": "",
-  "data_note": "型号与重量来自用户提供的重量表；其余空白项须依据真实规格书/检测资料填写",
+  "data_note": "技术参数来自电池型号与重量尺寸对照表",
   "company": {
     "manufacturer": "XINXIANG BOYAN POWER SUPPLY CO., LTD",
     "brand": "BOYAN",
@@ -47,5 +47,37 @@
       "short_code": "B40261203",
       "status": "release"
     }
-  ]
+  ],
+  "mass_display": "1.5 ± 0.5 g",
+  "dimensions_display": "Φ11.6*5.3mm",
+  "heavy_metals": {
+    "report_no": "TSNEC25004658301",
+    "lab": "SGS",
+    "date": "2026-01-04",
+    "method": "SGS In-House Method; analysis performed by ICP-OES, AAS or Hg-analyzer",
+    "rows": [
+      {
+        "item": "Lead (Pb)",
+        "limit": "0.01",
+        "unit": "%",
+        "mdl": "0.0010",
+        "result": "ND"
+      },
+      {
+        "item": "Cadmium (Cd)",
+        "limit": "0.002",
+        "unit": "%",
+        "mdl": "0.0010",
+        "result": "ND"
+      },
+      {
+        "item": "Mercury (Hg)",
+        "limit": "0.0005",
+        "unit": "%",
+        "mdl": "0.0001",
+        "result": "ND"
+      }
+    ],
+    "conclusion": "Pass"
+  }
 }
