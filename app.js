@@ -30,6 +30,10 @@
     return value;
   }
 
+  // 新板块文案同样走 CONTENT_I18N，键名不带 nimh./li. 前缀
+  function c(key) { return localize('@' + key) || t(key); }
+  let documentsCache = [];
+
   function initLanguages() {
     const select = $('language');
     select.replaceChildren();
@@ -102,6 +106,90 @@
     return element;
   }
 
+  // 自定义板块：用于检测数据表、文件区等非"标签-值"结构
+  function customSection(index, titleText, node, id) {
+    const element = document.createElement('section');
+    element.className = 'data-section';
+    if (id) element.id = id;
+    const heading = document.createElement('div');
+    heading.className = 'section-heading';
+    const number = document.createElement('span');
+    number.textContent = String(index + 1).padStart(2, '0');
+    const title = document.createElement('h2');
+    title.textContent = titleText;
+    heading.append(number, title);
+    const content = document.createElement('div');
+    content.append(node);
+    element.append(heading, content);
+    return element;
+  }
+
+  // 重金属检测数据表：数值来自该化学体系的真实第三方报告，镍氢与锂电 MDL 不同
+  function heavyMetalTable(hm) {
+    const wrap = document.createElement('div');
+    const meta = document.createElement('p');
+    meta.className = 'hm-meta';
+    meta.textContent = `${c('report_no')}: ${hm.report_no} · ${hm.lab} · ${hm.date}`;
+    const method = document.createElement('p');
+    method.className = 'hm-meta';
+    method.textContent = `${c('test_method')}: ${hm.method}`;
+    const table = document.createElement('table');
+    table.className = 'hm-table';
+    const thead = document.createElement('thead');
+    const head = document.createElement('tr');
+    ['', c('limit'), c('unit'), c('mdl'), c('result')].forEach((x) => {
+      const th = document.createElement('th'); th.textContent = x; head.append(th);
+    });
+    thead.append(head); table.append(thead);
+    const tbody = document.createElement('tbody');
+    hm.rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      [r.item, r.limit, r.unit, r.mdl, r.result].forEach((v) => {
+        const td = document.createElement('td'); td.textContent = v; tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    const concl = document.createElement('tr');
+    concl.className = 'hm-pass';
+    const c1 = document.createElement('td'); c1.textContent = c('conclusion');
+    const c2 = document.createElement('td'); c2.colSpan = 4; c2.textContent = c('pass');
+    concl.append(c1, c2); tbody.append(concl);
+    table.append(tbody);
+    const note = document.createElement('p');
+    note.className = 'hm-meta';
+    note.textContent = c('reach_statement');
+    wrap.append(meta, method, table, note);
+    return wrap;
+  }
+
+  // 文件区：清单由生成器扫描 site/docs/files 自动产出，放文件即可上线
+  function documentsBlock(docs, chemistry) {
+    const wrap = document.createElement('div');
+    const group = chemistry === 'Li-ion' ? 'li' : 'nimh';
+    const list = docs.filter((d) => d.group === group || d.group === 'common');
+    if (!list.length) {
+      const p = document.createElement('p');
+      p.className = 'hm-meta';
+      p.textContent = c('pending') || '';
+      wrap.append(p);
+      return wrap;
+    }
+    list.forEach((d) => {
+      const a = document.createElement('a');
+      a.className = 'doc-item';
+      a.href = d.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = d.name;
+      const size = document.createElement('span');
+      size.className = 'doc-size';
+      size.textContent = `${d.size_kb} KB`;
+      a.append(size);
+      wrap.append(a);
+    });
+    return wrap;
+  }
+
   function render() {
     const dictionary = TRANSLATIONS[language] || TRANSLATIONS.en;
     document.documentElement.lang = language;
@@ -140,10 +228,10 @@
         [t('category'), category], [t('rechargeable'), t('yes')]
       ]),
       section('technical', 1, [
-        [t('chemistry'), model.chemistry], [t('mass'), model.mass_g ? `${model.mass_g} g` : ''],
+        [t('chemistry'), model.chemistry], [c('approx_weight'), model.mass_display || (model.mass_g ? `${model.mass_g} g` : '')],
         [t('nominalVoltage'), model.nominal_voltage_v ? `${model.nominal_voltage_v} V` : ''],
         [t('ratedCapacity'), model.rated_capacity_mah ? `${model.rated_capacity_mah} mAh` : ''],
-        [t('dimensions'), model.dimensions_mm]
+        [c('dimensions'), model.dimensions_display || model.dimensions_mm]
       ]),
       section('materials', 2, [
         [t('criticalRawMaterials'), model.critical_raw_materials],
@@ -171,10 +259,37 @@
         [t('docReference'), model.doc_url, { link: true }],
         [t('ceStatus'), model.ce_status],
         [t('dueDiligence'), String(model.due_diligence_applicable).toLowerCase() === 'no' ? t('notApplicable') : model.due_diligence_report,
-          { link: /^https?:/i.test(model.due_diligence_report || '') }]
+          { link: /^https?:/i.test(model.due_diligence_report || '') }],
+        ['Regulation (EU) 2023/1542', `@${model.chemistry === 'Li-ion' ? 'li' : 'nimh'}.doc_statement`]
       ])
     ];
+    if (model.heavy_metals) {
+      sections.push(customSection(6, c('heavy_metals_title'), heavyMetalTable(model.heavy_metals), 'heavymetals'));
+    }
+    sections.push(customSection(7, c('related_documents'), documentsBlock(documentsCache, model.chemistry), 'documents'));
     $('sections').replaceChildren(...sections);
+    // 儿童误吞急救警告（醒目独立条）与产品图片占位
+    let warn = $('child-warning');
+    if (!warn) {
+      warn = document.createElement('div');
+      warn.id = 'child-warning';
+      warn.className = 'child-warning';
+      $('sections').before(warn);
+    }
+    warn.replaceChildren();
+    const wt = document.createElement('strong');
+    wt.textContent = c('child_safety_title');
+    const wp = document.createElement('p');
+    wp.textContent = c('child_safety_text');
+    warn.append(wt, wp);
+    let photo = $('product-photo');
+    if (!photo) {
+      photo = document.createElement('div');
+      photo.id = 'product-photo';
+      photo.className = 'product-photo';
+      warn.after(photo);
+    }
+    photo.textContent = c('product_image');
     document.querySelectorAll('[data-nav]').forEach((link) => {
       link.querySelector('b').textContent = dictionary[link.dataset.nav];
     });
@@ -211,6 +326,11 @@
       const response = await fetch(`data/${encodeURIComponent(requestedModel)}.json`, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
+      // 文件区清单独立加载，缺失时静默降级为空列表，不影响主数据
+      try {
+        const docRes = await fetch('docs/documents.json', { cache: 'no-cache' });
+        if (docRes.ok) documentsCache = await docRes.json();
+      } catch (e) { documentsCache = []; }
       const exactBatch = requestedBatch
         ? BatteryLogic.selectBatch(payload, requestedBatch)
         : BatteryLogic.selectBatchByDate(payload, requestedDate);
