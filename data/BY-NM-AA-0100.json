@@ -1,0 +1,55 @@
+{
+  "model_code": "BY-NM-AA-0100",
+  "sales_model": "AA100mAh",
+  "chemistry": "Ni-MH",
+  "category": "Portable battery",
+  "mass_g": "8.5",
+  "rechargeable": "Yes",
+  "nominal_voltage_v": "",
+  "rated_capacity_mah": "",
+  "dimensions_mm": "",
+  "critical_raw_materials": "",
+  "hazardous_substances": "",
+  "extinguishing_agent": "",
+  "instructions_safety": "",
+  "waste_prevention": "",
+  "separate_collection": "",
+  "collection_return_points": "",
+  "waste_treatment_safety": "",
+  "symbols_meaning": "",
+  "environment_health_impacts": "",
+  "doc_reference": "",
+  "doc_url": "",
+  "ce_status": "",
+  "due_diligence_applicable": "",
+  "due_diligence_report": "",
+  "article_number": "",
+  "data_note": "型号与重量来自用户提供的重量表；其余空白项须依据真实规格书/检测资料填写",
+  "company": {
+    "manufacturer": "XINXIANG BOYAN POWER SUPPLY CO., LTD",
+    "brand": "BOYAN",
+    "legal_address": "1308, Bldg A1, Fengshengheyuan, Huixian, Henan, China",
+    "manufacturing_place": "China",
+    "email": "yangguang@xinxiangboyan.com",
+    "phone": "18737320261",
+    "website": "http://www.xinxiangboyan.com"
+  },
+  "batches": [
+    {
+      "model_code": "BY-NM-AA-0100",
+      "batch": "B20261102-01",
+      "manufacture_date": "2026-11-02",
+      "url": "HTTPS://WEIMING8077.GITHUB.IO/AA100261102",
+      "short_code": "AA100261102",
+      "status": "demo"
+    },
+    {
+      "model_code": "BY-NM-AA-0100",
+      "batch": "B20261115-01",
+      "manufacture_date": "2026-11-15",
+      "url": "HTTPS://WEIMING8077.GITHUB.IO/AA100261115",
+      "short_code": "AA100261115",
+      "status": "demo"
+    }
+  ]
+}
