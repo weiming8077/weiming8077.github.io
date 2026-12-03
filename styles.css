@@ -152,3 +152,8 @@ a { color: inherit; }
 .doc-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e2e5ea;border-radius:8px;margin-bottom:8px;text-decoration:none;color:#1f4e79;font-size:13px;word-break:break-all}
 .doc-item:hover{background:#f4f7fb}
 .doc-size{color:#8a919c;font-size:12px;white-space:nowrap}
+
+.symbol-legend{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1px dashed #e2e5ea}
+.symbol-legend svg{width:34px;height:34px;flex:none;color:#4b5563}
+.ce-mark{font-size:22px;font-weight:700;letter-spacing:2px;color:#1f4e79;flex:none}
+.legend-text{font-size:12px;color:#6b7280;line-height:1.6}
