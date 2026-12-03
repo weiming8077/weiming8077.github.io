@@ -290,6 +290,16 @@
       warn.after(photo);
     }
     photo.textContent = c('product_image');
+    // 标志图例：CE 与打叉垃圾桶用图形展示，而非纯文字
+    let legend = $('symbol-legend');
+    if (!legend) {
+      legend = document.createElement('div');
+      legend.id = 'symbol-legend';
+      legend.className = 'symbol-legend';
+      const safetySection = document.getElementById('safety');
+      if (safetySection) safetySection.append(legend);
+    }
+    legend.innerHTML = binIcon + '<span class="ce-mark">CE</span><span class="legend-text">' + localize('@' + (model.chemistry === 'Li-ion' ? 'li' : 'nimh') + '.symbols_meaning') + '</span>';
     document.querySelectorAll('[data-nav]').forEach((link) => {
       link.querySelector('b').textContent = dictionary[link.dataset.nav];
     });
