@@ -3,8 +3,8 @@
   "sales_model": "14500 500mAh",
   "chemistry": "Li-ion",
   "category": "Portable battery",
-  "mass_g": "16.4",
   "rechargeable": "Yes",
+  "mass_g": "16.4",
   "nominal_voltage_v": "3.7",
   "rated_capacity_mah": "500",
   "dimensions_mm": "14 x 50 mm",
@@ -33,10 +33,10 @@
     "chemistry_label": "Li-ion",
     "footer_legal": "河南恒一锂能科技有限公司",
     "legal_address": "Building 3, Xinhua Industrial Park, Longmen Avenue, Xinhua District, Pingdingshan City, Henan, P.R. China",
-    "manufacturing_place": "China",
+    "manufacturing_place": "Pingdingshan, Henan, China",
     "email": "hypz001@hylnkj.cn",
     "phone": "+86-13525376185",
-    "website": ""
+    "website": "www.hylnkj.cn"
   },
   "batches": [
     {
@@ -50,6 +50,65 @@
   ],
   "mass_display": "16.4 ± 0.5 g",
   "dimensions_display": "Φ14*50mm",
+  "capacity_display": "500mAh / 1.85Wh",
+  "chemistry_label": "Li-ion LMO",
+  "chemical_composition": [
+    {
+      "name_key": "hzn_0",
+      "formula": "LiMn₂O₄",
+      "cas": "12057-17-9",
+      "percentage": "30–34%",
+      "hazardous": true
+    },
+    {
+      "name_key": "hzn_1",
+      "formula": "LiPF₆",
+      "cas": "21324-40-3",
+      "percentage": "13–18%",
+      "hazardous": true
+    },
+    {
+      "name_key": "matn_4",
+      "formula": "C",
+      "cas": "7782-42-5",
+      "percentage": "12.9–17.8%"
+    },
+    {
+      "name_key": "matn_1",
+      "formula": "Cu",
+      "cas": "7440-50-8",
+      "percentage": "4–6%"
+    },
+    {
+      "name_key": "matn_0",
+      "formula": "Al",
+      "cas": "7429-90-5",
+      "percentage": "2–4%"
+    }
+  ],
+  "hazardous_composition": [
+    {
+      "name_key": "hzn_0",
+      "formula": "LiMn₂O₄",
+      "cas": "12057-17-9",
+      "percentage": "30–34%",
+      "hazardous": true
+    },
+    {
+      "name_key": "hzn_1",
+      "formula": "LiPF₆",
+      "cas": "21324-40-3",
+      "percentage": "13–18%",
+      "hazardous": true
+    }
+  ],
+  "critical_material_tags": [
+    "matn_2",
+    "matn_3",
+    "matn_4",
+    "matn_1",
+    "matn_0"
+  ],
   "heavy_metals": {
     "report_no": "JIYA-241219007RR-01",
     "lab": "JIYA Laboratories",
