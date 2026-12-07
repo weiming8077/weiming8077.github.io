@@ -1,72 +1,84 @@
 [
   {
     "name": "CB-Certificate-14500.pdf",
+    "name_key": "rep_name_iec62133",
     "group": "li",
     "size_kb": 538,
     "url": "docs/files/li/CB-Certificate-14500.pdf"
   },
   {
     "name": "EMC-Certificate-LiIon.pdf",
+    "name_key": "rep_name_emc",
     "group": "li",
     "size_kb": 619,
     "url": "docs/files/li/EMC-Certificate-LiIon.pdf"
   },
   {
     "name": "EU2023-1542-HeavyMetals-LiIon.pdf",
+    "name_key": "rep_name_heavy_metals",
     "group": "li",
     "size_kb": 1274,
     "url": "docs/files/li/EU2023-1542-HeavyMetals-LiIon.pdf"
   },
   {
     "name": "MSDS-LiIon-14500.pdf",
+    "name_key": "rep_name_msds",
     "group": "li",
     "size_kb": 592,
     "url": "docs/files/li/MSDS-LiIon-14500.pdf"
   },
   {
     "name": "REACH-LiIon.pdf",
+    "name_key": "rep_name_reach",
     "group": "li",
     "size_kb": 1167,
     "url": "docs/files/li/REACH-LiIon.pdf"
   },
   {
     "name": "RoHS-LiIon-Certificate.pdf",
+    "name_key": "rep_name_rohs",
     "group": "li",
     "size_kb": 599,
     "url": "docs/files/li/RoHS-LiIon-Certificate.pdf"
   },
   {
     "name": "Battery-Directive-NiMH.pdf",
+    "name_key": "rep_name_battery_directive",
     "group": "nimh",
     "size_kb": 871,
     "url": "docs/files/nimh/Battery-Directive-NiMH.pdf"
   },
   {
     "name": "CE-Certificate-NiMH.pdf",
+    "name_key": "rep_name_ce",
     "group": "nimh",
     "size_kb": 530,
     "url": "docs/files/nimh/CE-Certificate-NiMH.pdf"
   },
   {
     "name": "EU2023-1542-HeavyMetals-NiMH-SGS.pdf",
+    "name_key": "rep_name_heavy_metals",
     "group": "nimh",
     "size_kb": 871,
     "url": "docs/files/nimh/EU2023-1542-HeavyMetals-NiMH-SGS.pdf"
   },
   {
     "name": "IEC62133-AA-Report.pdf",
+    "name_key": "rep_name_iec62133_aa",
     "group": "nimh",
     "size_kb": 2976,
     "url": "docs/files/nimh/IEC62133-AA-Report.pdf"
   },
   {
     "name": "IEC62133-AAA-Report.pdf",
+    "name_key": "rep_name_iec62133_aaa",
     "group": "nimh",
     "size_kb": 3214,
     "url": "docs/files/nimh/IEC62133-AAA-Report.pdf"
   },
   {
     "name": "MSDS-NiMH-Batteries.pdf",
+    "name_key": "rep_name_msds",
     "group": "nimh",
     "size_kb": 188,
     "url": "docs/files/nimh/MSDS-NiMH-Batteries.pdf"
