@@ -1,0 +1,144 @@
+{
+  "model_code": "BY-NM-23AA-0600",
+  "sales_model": "2/3AA 600mAh",
+  "chemistry": "Ni-MH",
+  "category": "Portable battery",
+  "rechargeable": "Yes",
+  "mass_g": "12",
+  "nominal_voltage_v": "1.2",
+  "rated_capacity_mah": "600",
+  "dimensions_mm": "14.5 x 28.5 mm",
+  "critical_raw_materials": "@nimh.critical_raw_materials",
+  "hazardous_substances": "@nimh.hazardous_substances",
+  "extinguishing_agent": "@nimh.extinguishing_agent",
+  "instructions_safety": "@nimh.instructions_safety",
+  "waste_prevention": "@nimh.waste_prevention",
+  "separate_collection": "@nimh.separate_collection",
+  "collection_return_points": "@nimh.collection_return_points",
+  "waste_treatment_safety": "@nimh.waste_treatment_safety",
+  "symbols_meaning": "@nimh.symbols_meaning",
+  "environment_health_impacts": "@nimh.environment_health_impacts",
+  "doc_reference": "EU Declaration of Conformity - Ni-MH Rechargeable Batteries (2026-01-01)",
+  "doc_url": "https://weiming8077.github.io/docs/nimh-doc.html",
+  "ce_status": "CE marked - EU Declaration of Conformity signed 2026-01-01",
+  "due_diligence_applicable": "no",
+  "due_diligence_report": "不适用 / Not applicable",
+  "article_number": "",
+  "data_note": "技术参数来自电池型号与重量尺寸对照表",
+  "company": {
+    "manufacturer": "XINXIANG BOYAN POWER SUPPLY CO., LTD",
+    "brand": "BOYAN",
+    "wordmark_main": "BOYAN",
+    "wordmark_sub": "POWER SUPPLY",
+    "chemistry_label": "Ni-MH",
+    "footer_legal": "XINXIANG BOYAN POWER SUPPLY CO., LTD",
+    "legal_address": "1308, Bldg A1, Fengshengheyuan, Huixian, Henan, China",
+    "manufacturing_place": "Huixian, Henan, China",
+    "email": "yangguang@xinxiangboyan.com",
+    "phone": "18737320261",
+    "website": "http://www.xinxiangboyan.com"
+  },
+  "batches": [],
+  "mass_display": "12 ± 0.5 g",
+  "dimensions_display": "Φ14.5*28.5mm",
+  "capacity_display": "600mAh / 0.72Wh",
+  "chemistry_label": "Ni-MH",
+  "chemical_composition": [
+    {
+      "name_key": "chem_nickel_hydroxide",
+      "formula": "Ni(OH)₂",
+      "cas": "12054-48-7",
+      "percentage": "20%"
+    },
+    {
+      "name_key": "chem_lanthanum_nickel",
+      "formula": "LaNi₅",
+      "cas": "12196-72-4",
+      "percentage": "8%"
+    },
+    {
+      "name_key": "chem_ferrous_oxide",
+      "formula": "FeO",
+      "cas": "1345-25-1",
+      "percentage": "16.7%"
+    },
+    {
+      "name_key": "chem_potassium_hydroxide",
+      "formula": "KOH",
+      "cas": "1310-58-3",
+      "percentage": "31.6%",
+      "hazardous": true
+    },
+    {
+      "name_key": "chem_sodium_hydroxide",
+      "formula": "NaOH",
+      "cas": "1310-73-2",
+      "percentage": "2.8%",
+      "hazardous": true
+    },
+    {
+      "name_key": "matn_4",
+      "formula": "C",
+      "cas": "7782-42-5",
+      "percentage": "2.6%"
+    },
+    {
+      "name_key": "chem_water",
+      "formula": "H₂O",
+      "cas": "7732-18-5",
+      "percentage": "18.3%"
+    }
+  ],
+  "hazardous_composition": [
+    {
+      "name_key": "chem_potassium_hydroxide",
+      "formula": "KOH",
+      "cas": "1310-58-3",
+      "percentage": "31.6%",
+      "hazardous": true
+    },
+    {
+      "name_key": "chem_sodium_hydroxide",
+      "formula": "NaOH",
+      "cas": "1310-73-2",
+      "percentage": "2.8%",
+      "hazardous": true
+    }
+  ],
+  "critical_material_tags": [
+    "nimh.material_nickel",
+    "matn_4",
+    "nimh.material_rare_earth",
+    "nimh.material_iron"
+  ],
+  "heavy_metals": {
+    "report_no": "TSNEC25004658301",
+    "lab": "SGS",
+    "date": "2026-01-04",
+    "method": "SGS In-House Method; analysis performed by ICP-OES, AAS or Hg-analyzer",
+    "rows": [
+      {
+        "item": "Lead (Pb)",
+        "limit": "0.01",
+        "unit": "%",
+        "mdl": "0.0010",
+        "result": "ND"
+      },
+      {
+        "item": "Cadmium (Cd)",
+        "limit": "0.002",
+        "unit": "%",
+        "mdl": "0.0010",
+        "result": "ND"
+      },
+      {
+        "item": "Mercury (Hg)",
+        "limit": "0.0005",
+        "unit": "%",
+        "mdl": "0.0001",
+        "result": "ND"
+      }
+    ],
+    "conclusion": "Pass"
+  }
+}
