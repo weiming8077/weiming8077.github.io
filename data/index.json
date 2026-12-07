@@ -1,7 +1,12 @@
 [
   {
-    "model_code": "BY-NM-AA-0100",
-    "sales_model": "AA 100mAh",
+    "model_code": "BY-LI-14-0500",
+    "sales_model": "14500 500mAh",
+    "batches": 1
+  },
+  {
+    "model_code": "BY-LI-18-1200",
+    "sales_model": "18650 1200mAh",
     "batches": 1
   },
   {
@@ -10,13 +15,8 @@
     "batches": 1
   },
   {
-    "model_code": "BY-LI-14-0500",
-    "sales_model": "14500 500mAh",
-    "batches": 1
-  },
-  {
-    "model_code": "BY-LI-18-1200",
-    "sales_model": "18650 1200mAh",
+    "model_code": "BY-NM-AA-0100",
+    "sales_model": "AA 100mAh",
     "batches": 1
   }
 ]
