@@ -1,38 +1,83 @@
 (() => {
   'use strict';
+
   const $ = (id) => document.getElementById(id);
   const query = new URLSearchParams(location.search);
   const route = BatteryLogic.parseShortCode(location.pathname);
   const requestedModel = query.get('m') || (route ? route.model_code : '');
   const requestedBatch = query.get('b') || '';
   const requestedDate = route ? route.manufacture_date : '';
+  const requestedShortCode = route ? route.short_code : '';
   const stored = localStorage.getItem('boyan-language');
   let language = stored || BatteryLogic.detectLanguage(navigator.language);
   let model = null;
   let batch = null;
   let currentError = '';
-  const sectionKeys = ['identity', 'technical', 'materials', 'safety', 'manufacturer', 'compliance'];
+  let documentsCache = [];
+
   const binIcon = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M13 15h22l-2 25H15zM10 11h28M19 11V7h10v4M20 20v13M28 20v13M5 5l38 38"/></g></svg>';
 
   function t(key) {
     return (TRANSLATIONS[language] && TRANSLATIONS[language][key]) || TRANSLATIONS.en[key] || key;
   }
 
-  // 内容多语言：数据中以 @ 开头的值（如 @li.instructions_safety）按当前语言从 CONTENT_I18N 取译文，
-  // 缺语言时回退英文，未找到键则显示原文，保证旧数据兼容
-  function localize(value) {
-    if (typeof value === 'string' && value.startsWith('@')) {
-      const key = value.slice(1);
-      const pack = (typeof CONTENT_I18N !== 'undefined') ? CONTENT_I18N : {};
-      const translated = (pack[language] && pack[language][key]) || (pack.en && pack.en[key]);
-      return translated || '';
-    }
-    return value;
+  // 新内容包同时包含字符串、数组和对象；缺语言时回退英文。
+  function c(key) {
+    const pack = (typeof CONTENT_I18N !== 'undefined') ? CONTENT_I18N : {};
+    const translated = pack[language] && pack[language][key];
+    if (translated !== undefined && translated !== '') return translated;
+    const english = pack.en && pack.en[key];
+    return english !== undefined ? english : key;
   }
 
-  // 新板块文案同样走 CONTENT_I18N，键名不带 nimh./li. 前缀
-  function c(key) { return localize('@' + key) || t(key); }
-  let documentsCache = [];
+  function localize(value) {
+    return (typeof value === 'string' && value.startsWith('@')) ? c(value.slice(1)) : value;
+  }
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function appendLines(node, value) {
+    const lines = String(value || '').split(/<br\s*\/?>|\n/i);
+    lines.forEach((line, index) => {
+      if (index) node.append(document.createElement('br'));
+      node.append(document.createTextNode(line));
+    });
+    return node;
+  }
+
+  function block(node) {
+    const wrapper = element('div', 'block');
+    wrapper.append(node);
+    return wrapper;
+  }
+
+  function row(label, value) {
+    const wrapper = element('div', 'row');
+    wrapper.append(element('span', 'l', label), element('span', 'v', localize(value)));
+    return wrapper;
+  }
+
+  function label(text) {
+    return element('div', 'ic-label', text);
+  }
+
+  function divider() {
+    return element('div', 'divider');
+  }
+
+  function anchor(text, href, className = 'doc-btn', download = false) {
+    const node = element('a', className, text);
+    node.href = href;
+    node.target = '_blank';
+    node.rel = 'noopener noreferrer';
+    if (download) node.setAttribute('download', '');
+    return node;
+  }
 
   function initLanguages() {
     const select = $('language');
@@ -51,260 +96,307 @@
     });
   }
 
-  function row(label, value, options = {}) {
-    value = localize(value);
-    const wrapper = document.createElement('div');
-    wrapper.className = 'data-row';
-    const term = document.createElement('dt');
-    term.textContent = label;
-    const detail = document.createElement('dd');
-    const missing = value === undefined || value === null || String(value).trim() === '';
-    if (missing) {
-      detail.textContent = t('pending');
-      detail.classList.add('pending');
-    } else if (options.link) {
-      const anchor = document.createElement('a');
-      anchor.href = options.href || value;
-      anchor.textContent = value;
-      if (/^https?:/i.test(value)) {
-        anchor.target = '_blank';
-        anchor.rel = 'noopener noreferrer';
-      }
-      detail.append(anchor);
-    } else {
-      detail.textContent = value;
+  function manufacturerCard(company) {
+    const card = element('div', 'company-card');
+    card.append(
+      element('div', 'c-label', c('s1')),
+      element('div', 'c-name', company.manufacturer),
+      element('div', 'c-addr', company.legal_address)
+    );
+    const contact = element('div', 'c-row');
+    if (company.phone) contact.append(element('span', '', `${c('ph')}: ${company.phone}`));
+    if (company.mobile) contact.append(element('span', '', `${c('mob')}: ${company.mobile}`));
+    if (company.contact_name) contact.append(element('span', '', `${c('ctc')}: ${company.contact_name}`));
+    if (contact.childNodes.length) card.append(contact);
+    if (company.email) {
+      const emailRow = element('div', 'c-row');
+      emailRow.append(element('span', '', 'Email: '));
+      emailRow.append(anchor(company.email, `mailto:${company.email}`, 'link'));
+      card.append(emailRow);
     }
-    if (options.className) detail.classList.add(options.className);
-    wrapper.append(term, detail);
+    if (company.website) {
+      const webRow = element('div', 'c-row');
+      const href = /^https?:/i.test(company.website) ? company.website : `https://${company.website}`;
+      webRow.append(element('span', '', `${c('web')}: `), anchor(company.website.replace(/^https?:\/\//, ''), href, 'link'));
+      card.append(webRow);
+    }
+    return block(card);
+  }
+
+  function heavyMetalTable(hm, chemistry) {
+    const wrapper = element('div', 'hm-wrap');
+    const translated = chemistry === 'Ni-MH' ? c('nimh.hazardous_table') : null;
+    wrapper.append(element('div', 'hm-title', translated && translated.title ? translated.title : c('heavy_metals_title')));
+    wrapper.append(element('p', 'hm-meta', `${c('report_no')}: ${hm.report_no} · ${hm.lab} · ${hm.date}`));
+    wrapper.append(element('p', 'hm-meta', `${c('test_method')}: ${hm.method}`));
+
+    const table = element('table', 'hm-table');
+    const thead = document.createElement('thead');
+    const head = document.createElement('tr');
+    const headers = translated && translated.cols
+      ? translated.cols
+      : ['', c('limit'), c('unit'), 'MDL', c('result')];
+    headers.forEach((value) => head.append(element('th', '', value)));
+    thead.append(head);
+    table.append(thead);
+
+    const tbody = document.createElement('tbody');
+    hm.rows.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      const translatedName = translated && translated.rows && translated.rows[index]
+        ? translated.rows[index][0]
+        : item.item;
+      [translatedName, item.limit, item.unit, item.mdl, item.result].forEach((value) => tr.append(element('td', '', value)));
+      tbody.append(tr);
+    });
+    const conclusion = element('tr', 'hm-pass');
+    const conclusionLabel = translated && translated.conclusion ? translated.conclusion.label : c('conclusion');
+    const conclusionValue = translated && translated.conclusion ? translated.conclusion.value : c('pass');
+    const first = element('td', '', conclusionLabel);
+    const second = element('td', '', conclusionValue);
+    second.colSpan = 4;
+    conclusion.append(first, second);
+    tbody.append(conclusion);
+    table.append(tbody);
+    wrapper.append(table);
+    const reach = chemistry === 'Ni-MH' ? c('nimh.reach_statement') : c('reach_statement');
+    if (reach) wrapper.append(element('p', 'hm-meta', reach));
     return wrapper;
   }
 
-  function section(key, index, rows, note = false) {
-    const element = document.createElement('section');
-    element.className = 'data-section';
-    element.id = key;
-    const heading = document.createElement('div');
-    heading.className = 'section-heading';
-    const number = document.createElement('span');
-    number.textContent = String(index + 1).padStart(2, '0');
-    const title = document.createElement('h2');
-    title.textContent = t(key);
-    heading.append(number, title);
-    const content = document.createElement('div');
-    const list = document.createElement('dl');
-    list.className = 'data-list';
-    rows.forEach((item) => list.append(row(...item)));
-    content.append(list);
-    if (note) {
-      const paragraph = document.createElement('p');
-      paragraph.className = 'collection-note';
-      paragraph.innerHTML = binIcon;
-      paragraph.append(document.createTextNode(t('collectionText')));
-      content.append(paragraph);
-    }
-    element.append(heading, content);
-    return element;
-  }
-
-  // 自定义板块：用于检测数据表、文件区等非"标签-值"结构
-  function customSection(index, titleText, node, id) {
-    const element = document.createElement('section');
-    element.className = 'data-section';
-    if (id) element.id = id;
-    const heading = document.createElement('div');
-    heading.className = 'section-heading';
-    const number = document.createElement('span');
-    number.textContent = String(index + 1).padStart(2, '0');
-    const title = document.createElement('h2');
-    title.textContent = titleText;
-    heading.append(number, title);
-    const content = document.createElement('div');
-    content.append(node);
-    element.append(heading, content);
-    return element;
-  }
-
-  // 重金属检测数据表：数值来自该化学体系的真实第三方报告，镍氢与锂电 MDL 不同
-  function heavyMetalTable(hm) {
-    const wrap = document.createElement('div');
-    const meta = document.createElement('p');
-    meta.className = 'hm-meta';
-    meta.textContent = `${c('report_no')}: ${hm.report_no} · ${hm.lab} · ${hm.date}`;
-    const method = document.createElement('p');
-    method.className = 'hm-meta';
-    method.textContent = `${c('test_method')}: ${hm.method}`;
-    const table = document.createElement('table');
-    table.className = 'hm-table';
-    const thead = document.createElement('thead');
-    const head = document.createElement('tr');
-    ['', c('limit'), c('unit'), c('mdl'), c('result')].forEach((x) => {
-      const th = document.createElement('th'); th.textContent = x; head.append(th);
+  function chemicalTable(composition) {
+    const table = element('div', 'chem-tbl');
+    const header = element('div', 'chem-hdr');
+    header.append(element('span', 'ch-n', c('ch_nm')), element('span', 'ch-p', c('ch_pct')));
+    table.append(header);
+    composition.forEach((item) => {
+      const line = element('div', 'chem-row');
+      const name = element('span', 'ch-n');
+      name.append(element('span', 'chem-name', c(item.name_key)));
+      name.append(element('span', 'chem-formula', item.formula));
+      if (item.cas) name.append(element('span', 'chem-cas', `CAS ${item.cas}`));
+      line.append(name, element('span', 'ch-p', item.percentage));
+      table.append(line);
     });
-    thead.append(head); table.append(thead);
-    const tbody = document.createElement('tbody');
-    hm.rows.forEach((r) => {
-      const tr = document.createElement('tr');
-      [r.item, r.limit, r.unit, r.mdl, r.result].forEach((v) => {
-        const td = document.createElement('td'); td.textContent = v; tr.append(td);
+    return table;
+  }
+
+  function informationCard(payload) {
+    const company = payload.company || {};
+    const nimh = payload.chemistry === 'Ni-MH';
+    const card = element('div', 'info-card');
+
+    card.append(label(c('s2')));
+    card.append(row(c('pn'), nimh ? c('nimh.battery_name') : c('pn_v')));
+    card.append(row(c('cat'), nimh ? c('nimh.category') : c('cat_v')));
+    card.append(row(c('mdl'), payload.sales_model));
+    card.append(row(c('bch'), batch.batch));
+    card.append(divider());
+
+    card.append(label(c('s3')));
+    card.append(row(c('loc'), company.manufacturing_place));
+    card.append(row(c('dat'), formatDate(batch.manufacture_date)));
+    card.append(divider());
+
+    card.append(label(c('s4')));
+    card.append(row(c('wt'), payload.mass_display));
+    card.append(row(c('v'), `${payload.nominal_voltage_v} V`));
+    card.append(row(c('cap'), payload.capacity_display));
+    card.append(row(c('chem'), payload.chemistry_label));
+    card.append(divider());
+
+    card.append(label(c('s5')));
+    const badges = element('div', 'hz');
+    const heavyRows = payload.heavy_metals ? payload.heavy_metals.rows : [];
+    [['Hg', 'hg', 2], ['Cd', 'cd', 1], ['Pb', 'pb', 0]].forEach(([symbol, key, index]) => {
+      const item = element('div', 'hz-i');
+      const result = heavyRows[index] ? heavyRows[index].result : 'ND';
+      item.append(
+        element('div', 'sym', symbol),
+        element('div', 'nm', c(key)),
+        element('div', 'st', result === 'ND' ? c('nd') : result)
+      );
+      badges.append(item);
+    });
+    card.append(badges);
+    if (payload.heavy_metals) card.append(heavyMetalTable(payload.heavy_metals, payload.chemistry));
+
+    card.append(label(c('hs_label')));
+    const hazardous = element('div', 'hz hazardous-grid');
+    (payload.hazardous_composition || []).forEach((item) => {
+      const cardItem = element('div', 'hz-i warn');
+      cardItem.append(element('div', 'hz-n', c(item.name_key)), element('div', 'hz-f', item.formula));
+      hazardous.append(cardItem);
+    });
+    card.append(hazardous);
+    card.append(divider());
+
+    card.append(label(c('s6')));
+    const agents = element('div', 'fr');
+    if (nimh) {
+      agents.style.gridTemplateColumns = '1fr';
+      agents.append(element('div', 'fr-i ok', c('nimh.extinguisher_text')));
+    } else {
+      ['ex_water', 'ex_waterbased', 'ex_co2'].forEach((key) => agents.append(element('div', 'fr-i ok', c(key))));
+    }
+    card.append(agents);
+    card.append(divider());
+
+    card.append(label(c('s8')));
+    card.append(chemicalTable(payload.chemical_composition || []));
+    card.append(label(c('s7')));
+    const tags = element('div', 'tags');
+    (payload.critical_material_tags || []).forEach((key) => tags.append(element('span', '', c(key))));
+    card.append(tags);
+    return block(card);
+  }
+
+  function symbolItems(nimh) {
+    const list = element('div', 'sym-list');
+    const ce = element('div', 'sym-item');
+    const ceIcon = element('span', 'sym-ico ce-mark', 'CE');
+    const ceText = element('span', 'sym-txt');
+    ceText.append(element('span', 'sym-n', c('sym_ce_n')), element('span', 'sym-d', c('sym_ce_d')));
+    ce.append(ceIcon, ceText);
+
+    const bin = element('div', 'sym-item');
+    const binWrap = element('span', 'sym-ico');
+    binWrap.innerHTML = binIcon;
+    const binText = element('span', 'sym-txt');
+    binText.append(element('span', 'sym-n', c('sym_bin_n')), element('span', 'sym-d', c('sym_bin_d')));
+    bin.append(binWrap, binText);
+    list.append(ce, bin);
+    if (nimh) list.append(appendLines(element('p', 'symbol-extra', c('nimh.disclaimer_text'))));
+    return list;
+  }
+
+  function warningCard() {
+    const details = element('details', 'block waste-card safety-card');
+    details.open = true;
+    details.append(element('summary', '', c('nimh.battery_warning')));
+    const body = element('div', 'waste-body');
+    body.append(appendLines(element('p', '', c('nimh.warning_desc'))));
+    details.append(body);
+    return details;
+  }
+
+  function wasteCard(chemistry) {
+    const nimh = chemistry === 'Ni-MH';
+    const details = element('details', 'block waste-card');
+    details.open = true;
+    details.append(element('summary', '', nimh ? c('nimh.waste_title') : c('waste_title')));
+    const body = element('div', 'waste-body');
+
+    if (nimh) {
+      (c('nimh.waste_sections') || []).forEach((section, index) => {
+        body.append(element('b', '', `${String.fromCharCode(97 + index)}) ${section.title}`));
+        body.append(appendLines(element('p', '', section.content)));
       });
-      tbody.append(tr);
-    });
-    const concl = document.createElement('tr');
-    concl.className = 'hm-pass';
-    const c1 = document.createElement('td'); c1.textContent = c('conclusion');
-    const c2 = document.createElement('td'); c2.colSpan = 4; c2.textContent = c('pass');
-    concl.append(c1, c2); tbody.append(concl);
-    table.append(tbody);
-    const note = document.createElement('p');
-    note.className = 'hm-meta';
-    note.textContent = c('reach_statement');
-    wrap.append(meta, method, table, note);
-    return wrap;
+      body.append(element('b', '', c('sym_title')), symbolItems(true));
+      body.append(element('b', '', c('waste_f_title')));
+      body.append(appendLines(element('p', '', c('nimh.footer_text'))));
+    } else {
+      ['a', 'b', 'c', 'd'].forEach((letter) => {
+        body.append(element('b', '', c(`waste_${letter}_title`)));
+        body.append(appendLines(element('p', '', c(`waste_${letter}`))));
+      });
+      body.append(element('b', '', c('sym_title')), symbolItems(false));
+      body.append(element('b', '', c('waste_f_title')));
+      body.append(appendLines(element('p', '', c('waste_f'))));
+    }
+    details.append(body);
+    return details;
   }
 
-  // 文件区：清单由生成器扫描 site/docs/files 自动产出，放文件即可上线
-  function documentsBlock(docs, chemistry) {
-    const wrap = document.createElement('div');
-    const group = chemistry === 'Li-ion' ? 'li' : 'nimh';
-    const list = docs.filter((d) => d.group === group || d.group === 'common');
-    if (!list.length) {
-      const p = document.createElement('p');
-      p.className = 'hm-meta';
-      p.textContent = c('pending') || '';
-      wrap.append(p);
-      return wrap;
+  function declarationCard(payload) {
+    const nimh = payload.chemistry === 'Ni-MH';
+    const card = element('div', 'company-card doc-card');
+    card.append(element('div', 'c-label', c('doc_title')));
+    card.append(appendLines(element('p', 'doc-text', nimh ? c('nimh.conformity_text') : c('doc_text'))));
+    if (payload.doc_url) {
+      const actions = element('div', 'doc-actions');
+      actions.append(
+        anchor(c('doc_view'), payload.doc_url),
+        anchor(c('doc_dl'), payload.doc_url, 'doc-btn doc-dl', true)
+      );
+      card.append(actions);
     }
-    list.forEach((d) => {
-      const a = document.createElement('a');
-      a.className = 'doc-item';
-      a.href = d.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = d.name;
-      const size = document.createElement('span');
-      size.className = 'doc-size';
-      size.textContent = `${d.size_kb} KB`;
-      a.append(size);
-      wrap.append(a);
+    return block(card);
+  }
+
+  function reportsCard(chemistry) {
+    const group = chemistry === 'Li-ion' ? 'li' : 'nimh';
+    const documents = documentsCache.filter((item) => item.group === group || item.group === 'common');
+    const details = element('details', 'block waste-card reports-card');
+    details.open = true;
+    details.append(element('summary', '', c('rep_title')));
+    const body = element('div', 'reports-body');
+    body.append(element('p', 'rep-text', c('rep_text')));
+    documents.forEach((item) => {
+      const rowItem = element('div', 'rep-item');
+      const name = item.name_key ? c(item.name_key) : item.name;
+      rowItem.append(
+        element('span', 'rep-name', name),
+        anchor(c('rep_view'), item.url),
+        anchor(c('rep_dl'), item.url, 'doc-btn doc-dl', true)
+      );
+      body.append(rowItem);
     });
-    return wrap;
+    details.append(body);
+    return details;
+  }
+
+  function complianceMarks() {
+    const card = element('div', 'company-card marks-card');
+    const icons = element('div', 'ico-row');
+    icons.append(element('span', 'ce-mark large', 'CE'));
+    const bin = element('span', 'footer-bin');
+    bin.innerHTML = binIcon;
+    icons.append(bin);
+    card.append(icons);
+    return block(card);
+  }
+
+  function formatDate(value) {
+    try {
+      return new Intl.DateTimeFormat(language, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(`${value}T00:00:00`));
+    } catch (error) {
+      return value;
+    }
   }
 
   function render() {
-    const dictionary = TRANSLATIONS[language] || TRANSLATIONS.en;
     document.documentElement.lang = language;
-    document.title = model ? `BOYAN ${model.sales_model} — ${t('title')}` : `BOYAN — ${t('title')}`;
     $('print').textContent = t('print');
     $('language-label').textContent = t('language');
     $('loading-text').textContent = t('loading');
     $('error-title').textContent = t('errorTitle');
     if (currentError) $('error-message').textContent = t(currentError);
+    document.title = model ? `BOYAN ${model.sales_model} — ${t('title')}` : `BOYAN — ${t('title')}`;
     if (!model || !batch) return;
-    const category = model.category === 'Portable battery' ? t('portableBattery') : model.category;
-    $('subtitle').textContent = t('subtitle');
-    $('product-title').textContent = model.sales_model;
-    $('product-title').classList.toggle('long-title', model.sales_model.length > 9);
-    $('hero-chemistry').textContent = `${model.chemistry || 'Ni-MH'} / ${category || ''}`;
-    $('hero-batch-label').textContent = t('batch');
-    $('hero-date-label').textContent = t('manufactureDate');
-    $('hero-batch').textContent = batch.batch;
-    $('hero-date').textContent = batch.manufacture_date;
+
     const company = model.company || {};
-    const brand = company.brand || 'BOYAN';
-    const chemLabel = (company.chemistry_label || model.chemistry || 'Ni-MH').toUpperCase();
-    document.querySelector('.wordmark').firstChild.textContent = company.wordmark_main || brand;
-    $('brand-sub').textContent = company.wordmark_sub !== undefined ? company.wordmark_sub : 'POWER SUPPLY';
-    $('brand-sub').hidden = !$('brand-sub').textContent;
-    document.title = `${brand} ${model.sales_model} — ${t('title')}`;
-    $('cell-brand').textContent = brand;
-    $('cell-chem').textContent = chemLabel;
-    $('footer-mark').textContent = brand.charAt(0);
-    $('footer-company').textContent = company.footer_legal || company.manufacturer || '';
-    $('footer-tags').textContent = `${brand} / ${chemLabel} / PRODUCT DATA`;
+    const nimh = model.chemistry === 'Ni-MH';
+    $('brand').textContent = company.wordmark_main || company.brand || 'BOYAN';
+    $('brand-sub').textContent = company.wordmark_sub || 'POWER SUPPLY';
+    $('product-title').textContent = model.sales_model;
+    $('product-type').textContent = nimh ? c('nimh.battery_name') : c('type');
+    $('footer-company').textContent = `${company.manufacturer || ''} · EU Battery Regulation (EU) 2023/1542`;
+    $('footer-note').textContent = t('passportNote');
+
     const sections = [
-      section('identity', 0, [
-        [t('model'), model.sales_model], [t('modelCode'), model.model_code],
-        [t('batch'), batch.batch], [t('manufactureDate'), batch.manufacture_date],
-        [t('category'), category], [t('rechargeable'), t('yes')]
-      ]),
-      section('technical', 1, [
-        [t('chemistry'), model.chemistry], [c('approx_weight'), model.mass_display || (model.mass_g ? `${model.mass_g} g` : '')],
-        [t('nominalVoltage'), model.nominal_voltage_v ? `${model.nominal_voltage_v} V` : ''],
-        [t('ratedCapacity'), model.rated_capacity_mah ? `${model.rated_capacity_mah} mAh` : ''],
-        [c('dimensions'), model.dimensions_display || model.dimensions_mm]
-      ]),
-      section('materials', 2, [
-        [t('criticalRawMaterials'), model.critical_raw_materials],
-        [t('hazardousSubstances'), model.hazardous_substances]
-      ]),
-      section('safety', 3, [
-        [t('instructionsSafety'), model.instructions_safety],
-        [t('extinguishingAgent'), model.extinguishing_agent],
-        [t('wastePrevention'), model.waste_prevention],
-        [t('separateCollection'), model.separate_collection],
-        [t('returnPoints'), model.collection_return_points],
-        [t('wasteSafety'), model.waste_treatment_safety],
-        [t('symbolsMeaning'), model.symbols_meaning],
-        [t('environmentHealth'), model.environment_health_impacts]
-      ], true),
-      section('manufacturer', 4, [
-        [t('manufacturer'), company.manufacturer, { className: 'company-name' }],
-        [t('legalAddress'), company.legal_address], [t('manufacturingPlace'), company.manufacturing_place],
-        [t('email'), company.email, { link: true, href: company.email ? `mailto:${company.email}` : '' }],
-        [t('phone'), company.phone, { link: true, href: company.phone ? `tel:${company.phone}` : '' }],
-        [t('website'), company.website, { link: true }]
-      ]),
-      section('compliance', 5, [
-        [t('docNumber'), model.doc_reference],
-        [t('docReference'), model.doc_url, { link: true }],
-        [t('ceStatus'), model.ce_status],
-        [t('dueDiligence'), String(model.due_diligence_applicable).toLowerCase() === 'no' ? t('notApplicable') : model.due_diligence_report,
-          { link: /^https?:/i.test(model.due_diligence_report || '') }],
-        ['Regulation (EU) 2023/1542', `@${model.chemistry === 'Li-ion' ? 'li' : 'nimh'}.doc_statement`]
-      ])
+      manufacturerCard(company),
+      informationCard(model)
     ];
-    if (model.heavy_metals) {
-      sections.push(customSection(6, c('heavy_metals_title'), heavyMetalTable(model.heavy_metals), 'heavymetals'));
-    }
-    sections.push(customSection(7, c('related_documents'), documentsBlock(documentsCache, model.chemistry), 'documents'));
+    if (nimh) sections.push(warningCard());
+    sections.push(
+      wasteCard(model.chemistry),
+      declarationCard(model),
+      reportsCard(model.chemistry),
+      complianceMarks()
+    );
     $('sections').replaceChildren(...sections);
-    // 儿童误吞急救警告（醒目独立条）与产品图片占位
-    let warn = $('child-warning');
-    if (!warn) {
-      warn = document.createElement('div');
-      warn.id = 'child-warning';
-      warn.className = 'child-warning';
-      $('sections').before(warn);
-    }
-    warn.replaceChildren();
-    const wt = document.createElement('strong');
-    wt.textContent = c('child_safety_title');
-    const wp = document.createElement('p');
-    wp.textContent = c('child_safety_text');
-    warn.append(wt, wp);
-    let photo = $('product-photo');
-    if (!photo) {
-      photo = document.createElement('div');
-      photo.id = 'product-photo';
-      photo.className = 'product-photo';
-      warn.after(photo);
-    }
-    photo.textContent = c('product_image');
-    // 标志图例：CE 与打叉垃圾桶用图形展示，而非纯文字
-    let legend = $('symbol-legend');
-    if (!legend) {
-      legend = document.createElement('div');
-      legend.id = 'symbol-legend';
-      legend.className = 'symbol-legend';
-      const safetySection = document.getElementById('safety');
-      if (safetySection) safetySection.append(legend);
-    }
-    legend.innerHTML = binIcon + '<span class="ce-mark">CE</span><span class="legend-text">' + localize('@' + (model.chemistry === 'Li-ion' ? 'li' : 'nimh') + '.symbols_meaning') + '</span>';
-    document.querySelectorAll('[data-nav]').forEach((link) => {
-      link.querySelector('b').textContent = dictionary[link.dataset.nav];
-    });
-    $('passport-note').textContent = t('passportNote');
-    $('source-note').textContent = t('sourceNote');
+
     const demo = batch.status === 'demo';
     $('demo-banner').hidden = !demo;
     $('demo-title').textContent = demo ? t('demo') : '';
@@ -336,14 +428,18 @@
       const response = await fetch(`data/${encodeURIComponent(requestedModel)}.json`, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
-      // 文件区清单独立加载，缺失时静默降级为空列表，不影响主数据
       try {
         const docRes = await fetch('docs/documents.json', { cache: 'no-cache' });
         if (docRes.ok) documentsCache = await docRes.json();
-      } catch (e) { documentsCache = []; }
-      const exactBatch = requestedBatch
-        ? BatteryLogic.selectBatch(payload, requestedBatch)
-        : BatteryLogic.selectBatchByDate(payload, requestedDate);
+      } catch (error) {
+        documentsCache = [];
+      }
+
+      let exactBatch = null;
+      if (requestedBatch) exactBatch = BatteryLogic.selectBatch(payload, requestedBatch);
+      if (!exactBatch && requestedShortCode) exactBatch = BatteryLogic.selectBatchByShortCode(payload, requestedShortCode);
+      if (!exactBatch) exactBatch = BatteryLogic.selectBatchByDate(payload, requestedDate);
+      if (!exactBatch && payload.batches && payload.batches.length === 1) exactBatch = payload.batches[0];
       if (!exactBatch) {
         fail('errorBatch');
         return;
@@ -353,25 +449,10 @@
       render();
       $('loading').hidden = true;
       $('product').hidden = false;
-      observeSections();
     } catch (error) {
       console.error('Battery information could not be loaded:', error);
       fail('errorFetch');
     }
-  }
-
-  function observeSections() {
-    if (!('IntersectionObserver' in window)) return;
-    const links = [...document.querySelectorAll('[data-nav]')];
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      links.forEach((link) => link.classList.toggle('active', link.dataset.nav === visible.target.id));
-    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, .1, .5] });
-    sectionKeys.forEach((key) => {
-      const element = $(key);
-      if (element) observer.observe(element);
-    });
   }
 
   load();
