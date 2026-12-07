@@ -23,6 +23,12 @@
     return model.batches.find((item) => item.manufacture_date === manufactureDate) || null;
   }
 
+  // 按短码精确匹配（短码永久锁定，编辑内容不影响匹配）
+  function selectBatchByShortCode(model, shortCode) {
+    if (!model || !Array.isArray(model.batches) || !shortCode) return null;
+    return model.batches.find((item) => item.short_code === shortCode) || null;
+  }
+
   // 从路径解析紧凑短码，例如 /23AAA300261102 -> BY-NM-23AAA-0300 + 2026-11-02
   function parseShortCode(pathname) {
     const match = String(pathname || '').match(/\/([A-Za-z0-9]+)\/?$/);
@@ -50,5 +56,5 @@
     return null;
   }
 
-  return { languages, detectLanguage, selectBatch, selectBatchByDate, parseShortCode };
+  return { languages, detectLanguage, selectBatch, selectBatchByDate, selectBatchByShortCode, parseShortCode };
 });
