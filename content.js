@@ -5605,3 +5605,34 @@ const CONTENT_I18N = {
     "eu_regulation": "Регламент ЕС о батареях (EU) 2023/1542"
   }
 };
+
+// 内容导航使用独立短标签，避免长法规标题挤压单行横向导航。
+const NAVIGATION_I18N = {
+  bg: { nav_label: 'Навигация по секциите', nav_overview: 'Преглед', nav_safety: 'Безопасност', nav_chemistry: 'Химичен състав', nav_recycling: 'Рециклиране' },
+  cs: { nav_label: 'Navigace obsahem', nav_overview: 'Přehled', nav_safety: 'Bezpečnost', nav_chemistry: 'Chemické složení', nav_recycling: 'Recyklace' },
+  da: { nav_label: 'Indholdsnavigation', nav_overview: 'Overblik', nav_safety: 'Sikkerhed', nav_chemistry: 'Kemisk sammensætning', nav_recycling: 'Genbrug' },
+  de: { nav_label: 'Inhaltsnavigation', nav_overview: 'Übersicht', nav_safety: 'Sicherheit', nav_chemistry: 'Chemische Zusammensetzung', nav_recycling: 'Recycling' },
+  el: { nav_label: 'Πλοήγηση περιεχομένου', nav_overview: 'Επισκόπηση', nav_safety: 'Ασφάλεια', nav_chemistry: 'Χημική σύνθεση', nav_recycling: 'Ανακύκλωση' },
+  en: { nav_label: 'Content navigation', nav_overview: 'Overview', nav_safety: 'Safety', nav_chemistry: 'Chemistry', nav_recycling: 'Recycling' },
+  es: { nav_label: 'Navegación por contenidos', nav_overview: 'Resumen', nav_safety: 'Seguridad', nav_chemistry: 'Composición química', nav_recycling: 'Reciclaje' },
+  et: { nav_label: 'Sisunavigatsioon', nav_overview: 'Ülevaade', nav_safety: 'Ohutus', nav_chemistry: 'Keemiline koostis', nav_recycling: 'Taaskasutus' },
+  fi: { nav_label: 'Sisältönavigointi', nav_overview: 'Yleiskatsaus', nav_safety: 'Turvallisuus', nav_chemistry: 'Kemiallinen koostumus', nav_recycling: 'Kierrätys' },
+  fr: { nav_label: 'Navigation du contenu', nav_overview: 'Aperçu', nav_safety: 'Sécurité', nav_chemistry: 'Composition chimique', nav_recycling: 'Recyclage' },
+  ga: { nav_label: 'Nascleanúint inneachair', nav_overview: 'Forbhreathnú', nav_safety: 'Sábháilteacht', nav_chemistry: 'Comhdhéanamh ceimiceach', nav_recycling: 'Athchúrsáil' },
+  hr: { nav_label: 'Navigacija sadržajem', nav_overview: 'Pregled', nav_safety: 'Sigurnost', nav_chemistry: 'Kemijski sastav', nav_recycling: 'Recikliranje' },
+  hu: { nav_label: 'Tartalom navigáció', nav_overview: 'Áttekintés', nav_safety: 'Biztonság', nav_chemistry: 'Kémiai összetétel', nav_recycling: 'Újrahasznosítás' },
+  it: { nav_label: 'Navigazione dei contenuti', nav_overview: 'Panoramica', nav_safety: 'Sicurezza', nav_chemistry: 'Composizione chimica', nav_recycling: 'Riciclaggio' },
+  lt: { nav_label: 'Turinio navigacija', nav_overview: 'Apžvalga', nav_safety: 'Saugumas', nav_chemistry: 'Cheminė sudėtis', nav_recycling: 'Perdirbimas' },
+  lv: { nav_label: 'Satura navigācija', nav_overview: 'Pārskats', nav_safety: 'Drošība', nav_chemistry: 'Ķīmiskais sastāvs', nav_recycling: 'Pārstrāde' },
+  mt: { nav_label: 'Navigazzjoni tal-kontenut', nav_overview: 'Ħarsa ġenerali', nav_safety: 'Sigurtà', nav_chemistry: 'Kompożizzjoni kimika', nav_recycling: 'Riċiklaġġ' },
+  nl: { nav_label: 'Inhoudsnavigatie', nav_overview: 'Overzicht', nav_safety: 'Veiligheid', nav_chemistry: 'Chemische samenstelling', nav_recycling: 'Recycling' },
+  pl: { nav_label: 'Nawigacja treści', nav_overview: 'Przegląd', nav_safety: 'Bezpieczeństwo', nav_chemistry: 'Skład chemiczny', nav_recycling: 'Recykling' },
+  pt: { nav_label: 'Navegação de conteúdo', nav_overview: 'Visão geral', nav_safety: 'Segurança', nav_chemistry: 'Composição química', nav_recycling: 'Reciclagem' },
+  ro: { nav_label: 'Navigare conținut', nav_overview: 'Prezentare generală', nav_safety: 'Siguranță', nav_chemistry: 'Compoziție chimică', nav_recycling: 'Reciclare' },
+  sk: { nav_label: 'Navigácia obsahu', nav_overview: 'Prehľad', nav_safety: 'Bezpečnosť', nav_chemistry: 'Chemické zloženie', nav_recycling: 'Recyklácia' },
+  sl: { nav_label: 'Navigacija po vsebini', nav_overview: 'Pregled', nav_safety: 'Varnost', nav_chemistry: 'Kemična sestava', nav_recycling: 'Recikliranje' },
+  sv: { nav_label: 'Innehållsnavigering', nav_overview: 'Översikt', nav_safety: 'Säkerhet', nav_chemistry: 'Kemisk sammansättning', nav_recycling: 'Återvinning' },
+  zh: { nav_label: '内容版块导航', nav_overview: '概览', nav_safety: '安全合规', nav_chemistry: '化学成分', nav_recycling: '回收信息' },
+  ru: { nav_label: 'Навигация по содержимому', nav_overview: 'Обзор', nav_safety: 'Безопасность', nav_chemistry: 'Химический состав', nav_recycling: 'Переработка' }
+};
+Object.entries(NAVIGATION_I18N).forEach(([code, labels]) => Object.assign(CONTENT_I18N[code], labels));
