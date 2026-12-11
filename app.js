@@ -86,20 +86,122 @@
     return node;
   }
 
+  // 语言下拉：单一权威来源是 .lang-dropdown.open 这一个 class，
+  // 显隐只切换它，不再并行写 style.display，避免状态残留。
   function initLanguages() {
-    const select = $('language');
-    select.replaceChildren();
+    const dropdown = $('lang-dropdown');
+    const trigger = $('lang-trigger');
+    const panel = $('lang-panel');
+
+    panel.replaceChildren();
     BatteryLogic.languages.forEach((code) => {
-      const option = document.createElement('option');
-      option.value = code;
-      option.textContent = TRANSLATIONS[code].name;
-      select.append(option);
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'lang-item';
+      item.dataset.code = code;
+      item.setAttribute('role', 'option');
+      item.tabIndex = -1;
+
+      const flag = document.createElement('img');
+      flag.className = 'lang-flag';
+      flag.src = `./assets/flags/${code}.svg`;
+      flag.alt = '';
+      flag.loading = 'lazy';
+
+      const badge = document.createElement('span');
+      badge.className = 'lang-code';
+      badge.textContent = code.toUpperCase();
+
+      const name = document.createElement('span');
+      name.className = 'lang-name';
+      name.textContent = (TRANSLATIONS[code] && TRANSLATIONS[code].name) || code;
+
+      const check = document.createElement('span');
+      check.className = 'lang-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+
+      item.append(flag, badge, name, check);
+      item.addEventListener('click', () => selectLanguage(code));
+      panel.append(item);
     });
-    select.value = language;
-    select.addEventListener('change', () => {
-      language = select.value;
+
+    function isOpen() { return dropdown.classList.contains('open'); }
+    function openPanel() {
+      dropdown.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      panel.hidden = false;
+    }
+    function closePanel() {
+      dropdown.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      panel.hidden = true;
+    }
+    function togglePanel() { isOpen() ? closePanel() : openPanel(); }
+
+    trigger.addEventListener('click', (e) => { e.stopPropagation(); togglePanel(); });
+    panel.addEventListener('click', (e) => e.stopPropagation());
+
+    // 集中关闭入口：点击外部 / Esc
+    document.addEventListener('click', () => { if (isOpen()) closePanel(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) { closePanel(); trigger.focus(); }
+    });
+
+    // 键盘导航
+    function focusItem(delta) {
+      const items = [...panel.querySelectorAll('.lang-item')];
+      if (!items.length) return;
+      let idx = items.indexOf(document.activeElement);
+      if (idx < 0) idx = items.findIndex((el) => el.classList.contains('active'));
+      if (idx < 0) idx = 0;
+      idx = (idx + delta + items.length) % items.length;
+      items[idx].focus();
+    }
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen()) openPanel();
+        focusItem(e.key === 'ArrowDown' ? 1 : -1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        togglePanel();
+      }
+    });
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        focusItem(e.key === 'ArrowDown' ? 1 : -1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const el = document.activeElement;
+        if (el && el.dataset && el.dataset.code) selectLanguage(el.dataset.code);
+      }
+    });
+
+    syncLanguageUI();
+
+    function selectLanguage(code) {
+      if (!BatteryLogic.languages.includes(code)) return;
+      language = code;
       localStorage.setItem('boyan-language', language);
+      closePanel();
       render();
+    }
+  }
+
+  // 同步触发器显示（国旗 + 名称）与列表选中态；切换语言后由 render() 调用。
+  function syncLanguageUI() {
+    const flag = $('lang-trigger-flag');
+    const name = $('lang-trigger-name');
+    if (!flag || !name) return;
+    const meta = TRANSLATIONS[language] || TRANSLATIONS.en;
+    flag.src = `./assets/flags/${language}.svg`;
+    name.textContent = (meta && meta.name) || language;
+    document.querySelectorAll('.lang-item').forEach((el) => {
+      const active = el.dataset.code === language;
+      el.classList.toggle('active', active);
+      el.setAttribute('aria-selected', active ? 'true' : 'false');
     });
   }
 
@@ -376,6 +478,7 @@
     document.documentElement.lang = language;
     $('print').textContent = t('print');
     $('language-label').textContent = t('language');
+    syncLanguageUI();
     $('loading-text').textContent = t('loading');
     $('error-title').textContent = t('errorTitle');
     if (currentError) $('error-message').textContent = t(currentError);
