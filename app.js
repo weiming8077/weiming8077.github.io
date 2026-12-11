@@ -34,6 +34,13 @@
     return (typeof value === 'string' && value.startsWith('@')) ? c(value.slice(1)) : value;
   }
 
+  // 公司名/地址/产地等数据字段：有对应语言版本（如 manufacturer_zh）就用，否则回退默认值。
+  function localizedField(obj, base) {
+    if (!obj) return '';
+    const localized = obj[`${base}_${language}`];
+    return (localized !== undefined && localized !== '') ? localized : (obj[base] || '');
+  }
+
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -100,8 +107,8 @@
     const card = element('div', 'company-card');
     card.append(
       element('div', 'c-label', c('s1')),
-      element('div', 'c-name', company.manufacturer),
-      element('div', 'c-addr', company.legal_address)
+      element('div', 'c-name', localizedField(company, 'manufacturer')),
+      element('div', 'c-addr', localizedField(company, 'legal_address'))
     );
     const contact = element('div', 'c-row');
     if (company.phone) contact.append(element('span', '', `${c('ph')}: ${company.phone}`));
@@ -194,7 +201,7 @@
     card.append(divider());
 
     card.append(label(c('s3')));
-    card.append(row(c('loc'), company.manufacturing_place));
+    card.append(row(c('loc'), localizedField(company, 'manufacturing_place')));
     card.append(row(c('dat'), formatDate(batch.manufacture_date)));
     card.append(divider());
 
@@ -381,7 +388,7 @@
     $('brand-sub').textContent = company.wordmark_sub || 'POWER SUPPLY';
     $('product-title').textContent = model.sales_model;
     $('product-type').textContent = nimh ? c('nimh.battery_name') : c('type');
-    $('footer-company').textContent = `${company.manufacturer || ''} · ${c('eu_regulation')}`;
+    $('footer-company').textContent = `${localizedField(company, 'manufacturer')} · ${c('eu_regulation')}`;
     $('footer-note').textContent = t('passportNote');
 
     const sections = [
