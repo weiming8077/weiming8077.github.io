@@ -22,10 +22,17 @@
       </div>
       <div class="top-actions">
         <button id="print" class="print-button" type="button" aria-label="Print"></button>
-        <label class="language-control">
+        <div class="language-control">
           <span class="sr-only" id="language-label">Language</span>
-          <select id="language" aria-labelledby="language-label"></select>
-        </label>
+          <div class="lang-dropdown" id="lang-dropdown">
+            <button type="button" class="lang-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="language-label lang-trigger-name">
+              <img class="lang-flag" id="lang-trigger-flag" alt="">
+              <span class="lang-trigger-name" id="lang-trigger-name"></span>
+              <span class="lang-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="lang-panel" id="lang-panel" role="listbox" aria-labelledby="language-label" hidden></div>
+          </div>
+        </div>
       </div>
     </header>
 
