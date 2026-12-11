@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#108B96">
+  <meta name="theme-color" content="#20252B">
   <meta name="description" content="BOYAN battery digital product information">
   <title>BOYAN — Battery information</title>
   <link rel="stylesheet" href="./styles.css">
@@ -21,7 +21,7 @@
         <strong id="brand">BOYAN</strong><span id="brand-sub">POWER SUPPLY</span>
       </div>
       <div class="top-actions">
-        <button id="print" class="print-button" type="button" aria-label="Print"></button>
+        <button id="print" class="print-button" type="button" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span class="sr-only" id="print-label">Print / save</span></button>
         <div class="language-control">
           <span class="sr-only" id="language-label">Language</span>
           <div class="lang-dropdown" id="lang-dropdown">
@@ -54,10 +54,24 @@
       </section>
 
       <article id="product" hidden>
-        <header class="head">
-          <div class="m" id="product-title"></div>
+        <header class="head" id="top">
+          <div class="hero-top">
+            <span class="battery-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="16" height="12" rx="3"/><path d="M21 10v4M8 10v4M12 10v4"/></svg></span>
+            <span class="hero-status">CE</span>
+          </div>
+          <div class="hero-eyebrow" id="product-eyebrow"></div>
+          <h1 class="m" id="product-title"></h1>
           <div class="t" id="product-type"></div>
+          <div class="hero-code" id="product-code"></div>
+          <div class="hero-metrics">
+            <div class="hero-metric"><span id="hero-voltage-label"></span><b class="hero-metric-value" id="hero-voltage"></b></div>
+            <div class="hero-metric"><span id="hero-weight-label"></span><b class="hero-metric-value" id="hero-weight"></b></div>
+            <div class="hero-metric"><span id="hero-batch-label"></span><b class="hero-metric-value" id="hero-batch"></b></div>
+          </div>
         </header>
+        <div class="section-nav-wrap">
+          <nav class="section-nav" id="section-nav"><div class="section-nav-track" id="section-nav-track"></div></nav>
+        </div>
         <div id="sections"></div>
         <footer class="foot">
           <p id="footer-company"></p>
