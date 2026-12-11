@@ -3,7 +3,8 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.BatteryLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const languages = ['bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga', 'hr', 'hu', 'it', 'lt', 'lv', 'mt', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv', 'zh', 'ru'];
+  // 中文、英文置顶，其余语言保持欧盟语言代码顺序。
+  const languages = ['zh', 'en', 'bg', 'cs', 'da', 'de', 'el', 'es', 'et', 'fi', 'fr', 'ga', 'hr', 'hu', 'it', 'lt', 'lv', 'mt', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv', 'ru'];
 
   // 尺寸代号按长度降序排列，避免 AA 抢先匹配 AAA；B 代表纽扣电池
   const SIZE_PREFIXES = ['23AAA', '13AAA', '23AA', '13AA', 'AAA', 'AA', '18', '14', '16', '21', '26', '10', 'B'];
