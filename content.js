@@ -206,7 +206,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Опасни вещества — резултати от изпитвания за тежки метали",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "Е-поща",
+    "eu_regulation": "ЕС Регламент за батериите (EU) 2023/1542"
   },
   "cs": {
     "nimh.critical_raw_materials": "Nikl (NiOH/NiOOH), slitina vzácných zemin pro skladování vodíku (LaNi5), železo, grafit",
@@ -413,7 +415,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Nebezpečné látky — výsledky zkoušek těžkých kovů",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Nařízení EU o bateriích (EU) 2023/1542"
   },
   "da": {
     "nimh.critical_raw_materials": "Nikkel (NiOH/NiOOH), brintoplagningslegering af sjældne jordarter (LaNi5), jern, grafit",
@@ -620,7 +624,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Farlige stoffer — testresultater for tungmetaller",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "EU-batteriforordning (EU) 2023/1542"
   },
   "de": {
     "nimh.critical_raw_materials": "Nickel (NiOH/NiOOH), Seltenerd-Wasserstoffspeicherlegierung (LaNi5), Eisen, Graphit",
@@ -840,7 +846,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Gefährliche Stoffe — Schwermetall-Prüfergebnisse",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-Mail",
+    "eu_regulation": "EU-Batterieverordnung (EU) 2023/1542"
   },
   "el": {
     "nimh.critical_raw_materials": "Νικέλιο (NiOH/NiOOH), κράμα αποθήκευσης υδρογόνου σπάνιων γαιών (LaNi5), σίδηρος, γραφίτης",
@@ -1060,7 +1068,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Επικίνδυνες ουσίες — αποτελέσματα βαρέων μετάλλων",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Κανονισμός ΕΕ για τις μπαταρίες (EU) 2023/1542"
   },
   "en": {
     "nimh.critical_raw_materials": "Nickel (NiOH/NiOOH), rare-earth hydrogen-storage alloy (LaNi5), iron, graphite",
@@ -1280,7 +1290,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Hazardous substances — heavy metal test results",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "Email",
+    "eu_regulation": "EU Battery Regulation (EU) 2023/1542"
   },
   "es": {
     "nimh.critical_raw_materials": "Níquel (NiOH/NiOOH), aleación de almacenamiento de hidrógeno de tierras raras (LaNi5), hierro, grafito",
@@ -1500,7 +1512,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Sustancias peligrosas — resultados de metales pesados",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "Correo electrónico",
+    "eu_regulation": "Reglamento de la UE sobre baterías (EU) 2023/1542"
   },
   "et": {
     "nimh.critical_raw_materials": "Nikkel (NiOH/NiOOH), haruldaste muldmetallide vesinikusalvestussulam (LaNi5), raud, grafiit",
@@ -1707,7 +1721,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Ohtlikud ained — raskmetallide katsetulemused",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-post",
+    "eu_regulation": "ELi aku määrus (EU) 2023/1542"
   },
   "fi": {
     "nimh.critical_raw_materials": "Nikkeli (NiOH/NiOOH), harvinaisten maametallien vetyvarastoseos (LaNi5), rauta, grafiitti",
@@ -1927,7 +1943,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Vaaralliset aineet — raskasmetallien testitulokset",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "Sähköposti",
+    "eu_regulation": "EU:n akkuasetus (EU) 2023/1542"
   },
   "fr": {
     "nimh.critical_raw_materials": "Nickel (NiOH/NiOOH), alliage de stockage d'hydrogène à base de terres rares (LaNi5), fer, graphite",
@@ -2147,7 +2165,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Substances dangereuses — résultats des essais sur les métaux lourds",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Règlement européen sur les batteries (EU) 2023/1542"
   },
   "ga": {
     "nimh.critical_raw_materials": "Nicil (NiOH/NiOOH), cóimhiotal stórála hidrigine de chuid na dtalún tearc (LaNi5), iarann, graifít",
@@ -2354,7 +2374,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Substaintí contúirteacha — torthaí tástála miotal trom",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "Ríomhphost",
+    "eu_regulation": "Rialachán AE maidir le cadhnraí (EU) 2023/1542"
   },
   "hr": {
     "nimh.critical_raw_materials": "Nikal (NiOH/NiOOH), slitina rijetkih zemalja za skladištenje vodika (LaNi5), željezo, grafit",
@@ -2561,7 +2583,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Opasne tvari — rezultati ispitivanja teških metala",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-pošta",
+    "eu_regulation": "EU-ov propis o baterijama (EU) 2023/1542"
   },
   "hu": {
     "nimh.critical_raw_materials": "Nikkel (NiOH/NiOOH), ritkaföldfém hidrogéntároló ötvözet (LaNi5), vas, grafit",
@@ -2781,7 +2805,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Veszélyes anyagok — nehézfém vizsgálati eredmények",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "EU-akkumulátorrendelkezés (EU) 2023/1542"
   },
   "it": {
     "nimh.critical_raw_materials": "Nichel (NiOH/NiOOH), lega di accumulo di idrogeno a terre rare (LaNi5), ferro, grafite",
@@ -3001,7 +3027,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Sostanze pericolose — risultati dei test sui metalli pesanti",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Regolamento UE sulle batterie (EU) 2023/1542"
   },
   "lt": {
     "nimh.critical_raw_materials": "Nikeli s (NiOH/NiOOH), retųjų žemių metalų vandenilio kaupimo lydinys (LaNi5), geležis, grafitas",
@@ -3208,7 +3236,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Pavojingos medžiagos — sunkiųjų metalų tyrimų rezultatai",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "El. paštas",
+    "eu_regulation": "ES baterijų reglamentas (EU) 2023/1542"
   },
   "lv": {
     "nimh.critical_raw_materials": "Niķelis (NiOH/NiOOH), retzemju metālu ūdeņraža uzglabāšanas sakausējums (LaNi5), dzelzs, grafīts",
@@ -3415,7 +3445,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Bīstamās vielas — smago metālu testa rezultāti",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-pasts",
+    "eu_regulation": "ES akumulatoru regulaments (EU) 2023/1542"
   },
   "mt": {
     "nimh.critical_raw_materials": "Nikil (NiOH/NiOOH), liga tal-ħażna tal-idroġenu ta' artijiet rari (LaNi5), ħadid, grafit",
@@ -3622,7 +3654,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Sustanzi perikolużi — riżultati tat-testijiet tal-metalli tqil",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "Email",
+    "eu_regulation": "Regolament tal-UE dwar il-batteriji (EU) 2023/1542"
   },
   "nl": {
     "nimh.critical_raw_materials": "Nikkel (NiOH/NiOOH), waterstofopslaglegering van zeldzame aarden (LaNi5), ijzer, grafiet",
@@ -3842,7 +3876,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Gevaarlijke stoffen — testresultaten zware metalen",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "EU-batterijverordening (EU) 2023/1542"
   },
   "pl": {
     "nimh.critical_raw_materials": "Nikiel (NiOH/NiOOH), stop metali ziem rzadkich do magazynowania wodoru (LaNi5), żelazo, grafit",
@@ -4062,7 +4098,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Substancje niebezpieczne — wyniki badań metali ciężkich",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Rozporządzenie UE w sprawie baterii (EU) 2023/1542"
   },
   "pt": {
     "nimh.critical_raw_materials": "Níquel (NiOH/NiOOH), liga de armazenamento de hidrogénio de terras raras (LaNi5), ferro, grafite",
@@ -4282,7 +4320,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Substâncias perigosas — resultados de metais pesados",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Regulamento da UE sobre baterias (EU) 2023/1542"
   },
   "ro": {
     "nimh.critical_raw_materials": "Nichel (NiOH/NiOOH), aliaj de stocare a hidrogenului pe bază de pământuri rare (LaNi5), fier, grafit",
@@ -4502,7 +4542,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Substanțe periculoase — rezultate metale grele",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Regulamentul UE privind bateriile (EU) 2023/1542"
   },
   "sk": {
     "nimh.critical_raw_materials": "Nikél (NiOH/NiOOH), zliatina vzácnych zemín na uskladnenie vodíka (LaNi5), železo, grafit",
@@ -4709,7 +4751,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Nebezpečné látky — výsledky skúšok ťažkých kovov",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-mail",
+    "eu_regulation": "Nariadenie EÚ o batériach (EU) 2023/1542"
   },
   "sl": {
     "nimh.critical_raw_materials": "Nikelj (NiOH/NiOOH), zlitina redkih zemelj za shranjevanje vodika (LaNi5), železo, grafit",
@@ -4916,7 +4960,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Nevarne snovi — rezultati preskusov težkih kovin",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-pošta",
+    "eu_regulation": "EU-rov predpis o baterijah (EU) 2023/1542"
   },
   "sv": {
     "nimh.critical_raw_materials": "Nickel (NiOH/NiOOH), vätlagringslegering av sällsynta jordartsmetaller (LaNi5), järn, grafit",
@@ -5123,7 +5169,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Farliga ämnen — testresultat för tungmetaller",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "E-post",
+    "eu_regulation": "EU:s batteriförordning (EU) 2023/1542"
   },
   "zh": {
     "nimh.critical_raw_materials": "镍（NiOH/NiOOH）、稀土储氢合金（LaNi5）、铁、石墨",
@@ -5343,7 +5391,9 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC 证书",
     "rep_name_battery_directive": "电池指令检测报告",
     "rep_name_heavy_metals": "欧盟电池法规重金属检测报告",
-    "rep_name_reach": "REACH 检测报告"
+    "rep_name_reach": "REACH 检测报告",
+    "email": "邮箱",
+    "eu_regulation": "欧盟电池法规 (EU) 2023/1542"
   },
   "ru": {
     "nimh.critical_raw_materials": "Никель (NiOH/NiOOH), водородоаккумулирующий сплав редкоземельных металлов (LaNi5), железо, графит",
@@ -5550,6 +5600,8 @@ const CONTENT_I18N = {
     "rep_name_emc": "EMC Certificate",
     "rep_name_battery_directive": "Battery Directive Test Report",
     "rep_name_heavy_metals": "Опасные вещества — результаты испытаний на тяжёлые металлы",
-    "rep_name_reach": "REACH Test Report"
+    "rep_name_reach": "REACH Test Report",
+    "email": "Эл. почта",
+    "eu_regulation": "Регламент ЕС о батареях (EU) 2023/1542"
   }
 };
