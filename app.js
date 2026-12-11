@@ -14,6 +14,7 @@
   let batch = null;
   let currentError = '';
   let documentsCache = [];
+  let scrollFrame = 0;
 
   const binIcon = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M13 15h22l-2 25H15zM10 11h28M19 11V7h10v4M20 20v13M28 20v13M5 5l38 38"/></g></svg>';
 
@@ -71,10 +72,6 @@
 
   function label(text) {
     return element('div', 'ic-label', text);
-  }
-
-  function divider() {
-    return element('div', 'divider');
   }
 
   function anchor(text, href, className = 'doc-btn', download = false) {
@@ -205,6 +202,89 @@
     });
   }
 
+  function contentSection(id, index, title, ...nodes) {
+    const section = element('section', 'content-section');
+    section.id = id;
+    section.append(
+      element('div', 'section-label', String(index).padStart(2, '0')),
+      element('h2', 'section-heading', title),
+      ...nodes
+    );
+    return section;
+  }
+
+  const navigationItems = [
+    ['overview', 'nav_overview'],
+    ['manufacturer', 's1'],
+    ['specs', 's4'],
+    ['safety', 'nav_safety'],
+    ['chemistry', 'nav_chemistry'],
+    ['waste', 'nav_recycling'],
+    ['declaration', 'doc_title'],
+    ['reports', 'rep_title']
+  ];
+
+  function jumpToSection(button) {
+    const target = $(button.dataset.target);
+    if (!target) return;
+    document.querySelectorAll('.section-nav-button').forEach((item) => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      if (active) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    });
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav = button.closest('.section-nav');
+    const buttonLeft = button.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    const navLeft = buttonLeft - (nav.clientWidth - button.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, navLeft), behavior: reduce ? 'auto' : 'smooth' });
+
+    const scroller = document.querySelector('.main');
+    const navWrap = document.querySelector('.section-nav-wrap');
+    const offset = navWrap.offsetHeight + 20;
+    const rawDestination = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - offset;
+    const destination = Math.max(0, Math.min(rawDestination, scroller.scrollHeight - scroller.clientHeight));
+    const start = scroller.scrollTop;
+    const distance = destination - start;
+    cancelAnimationFrame(scrollFrame);
+    if (reduce || Math.abs(distance) < 2) {
+      scroller.scrollTop = destination;
+      scrollFrame = 0;
+      return;
+    }
+    const startedAt = performance.now();
+    function step(now) {
+      const progress = Math.min(1, (now - startedAt) / 180);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      scroller.scrollTop = start + distance * eased;
+      if (progress < 1) scrollFrame = requestAnimationFrame(step);
+      else scrollFrame = 0;
+    }
+    scrollFrame = requestAnimationFrame(step);
+  }
+
+  function renderNavigation() {
+    const nav = $('section-nav');
+    const track = $('section-nav-track');
+    const previous = track.querySelector('.section-nav-button.active');
+    const activeTarget = previous ? previous.dataset.target : 'overview';
+    const horizontalPosition = nav.scrollLeft;
+    nav.setAttribute('aria-label', c('nav_label'));
+    const buttons = navigationItems.map(([target, labelKey]) => {
+      const button = element('button', 'section-nav-button', c(labelKey));
+      button.type = 'button';
+      button.dataset.target = target;
+      const active = target === activeTarget;
+      button.classList.toggle('active', active);
+      if (active) button.setAttribute('aria-current', 'location');
+      button.addEventListener('click', () => jumpToSection(button));
+      return button;
+    });
+    track.replaceChildren(...buttons);
+    nav.scrollLeft = horizontalPosition;
+  }
+
   function manufacturerCard(company) {
     const card = element('div', 'company-card');
     card.append(
@@ -212,32 +292,34 @@
       element('div', 'c-name', localizedField(company, 'manufacturer')),
       element('div', 'c-addr', localizedField(company, 'legal_address'))
     );
-    const contact = element('div', 'c-row');
-    if (company.phone) contact.append(element('span', '', `${c('ph')}: ${company.phone}`));
-    if (company.mobile) contact.append(element('span', '', `${c('mob')}: ${company.mobile}`));
-    if (company.contact_name) contact.append(element('span', '', `${c('ctc')}: ${company.contact_name}`));
-    if (contact.childNodes.length) card.append(contact);
-    if (company.email) {
-      const emailRow = element('div', 'c-row');
-      emailRow.append(element('span', '', `${c('email')}: `));
-      emailRow.append(anchor(company.email, `mailto:${company.email}`, 'link'));
-      card.append(emailRow);
+    const contact = element('div', 'contact-group');
+    function contactLine(labelText, value, href) {
+      if (!value) return;
+      const line = element('div', 'c-row');
+      const content = href ? anchor(value, href, 'link') : element('b', '', value);
+      line.append(element('span', '', labelText), content);
+      contact.append(line);
     }
+    contactLine(c('ph'), company.phone);
+    contactLine(c('mob'), company.mobile);
+    contactLine(c('ctc'), company.contact_name);
+    contactLine(c('email'), company.email, company.email ? `mailto:${company.email}` : '');
     if (company.website) {
-      const webRow = element('div', 'c-row');
       const href = /^https?:/i.test(company.website) ? company.website : `https://${company.website}`;
-      webRow.append(element('span', '', `${c('web')}: `), anchor(company.website.replace(/^https?:\/\//, ''), href, 'link'));
-      card.append(webRow);
+      contactLine(c('web'), company.website.replace(/^https?:\/\//, ''), href);
     }
+    if (contact.childNodes.length) card.append(contact);
     return block(card);
   }
 
   function heavyMetalTable(hm, chemistry) {
-    const wrapper = element('div', 'hm-wrap');
+    const wrapper = element('details', 'hm-wrap');
+    wrapper.open = true;
     const translated = chemistry === 'Ni-MH' ? c('nimh.hazardous_table') : null;
-    wrapper.append(element('div', 'hm-title', translated && translated.title ? translated.title : c('heavy_metals_title')));
-    wrapper.append(element('p', 'hm-meta', `${c('report_no')}: ${hm.report_no} · ${hm.lab} · ${hm.date}`));
-    wrapper.append(element('p', 'hm-meta', `${c('test_method')}: ${hm.method}`));
+    wrapper.append(element('summary', 'hm-title', translated && translated.title ? translated.title : c('heavy_metals_title')));
+    const body = element('div', 'hm-body');
+    body.append(element('p', 'hm-meta', `${c('report_no')}: ${hm.report_no} · ${hm.lab} · ${hm.date}`));
+    body.append(element('p', 'hm-meta', `${c('test_method')}: ${hm.method}`));
 
     const table = element('table', 'hm-table');
     const thead = document.createElement('thead');
@@ -267,9 +349,12 @@
     conclusion.append(first, second);
     tbody.append(conclusion);
     table.append(tbody);
-    wrapper.append(table);
+    const tableScroll = element('div', 'hm-table-scroll');
+    tableScroll.append(table);
+    body.append(tableScroll);
     const reach = chemistry === 'Ni-MH' ? c('nimh.reach_statement') : c('reach_statement');
-    if (reach) wrapper.append(element('p', 'hm-meta', reach));
+    if (reach) body.append(element('p', 'hm-meta', reach));
+    wrapper.append(body);
     return wrapper;
   }
 
@@ -290,31 +375,63 @@
     return table;
   }
 
-  function informationCard(payload) {
+  function metricCard(labelText, value, note, accent = false) {
+    const card = element('div', `metric${accent ? ' metric-accent' : ''}`);
+    card.append(
+      element('div', 'metric-label', labelText),
+      element('div', 'metric-value', value),
+      element('div', 'metric-note', note)
+    );
+    return card;
+  }
+
+  function overviewSection(payload) {
+    const grid = element('div', 'metrics-grid');
+    const [capacity, energy] = payload.capacity_display.split(' / ');
+    grid.append(
+      metricCard(c('cap'), capacity, payload.chemistry_label, true),
+      metricCard(c('v'), `${payload.nominal_voltage_v} V`, payload.sales_model),
+      metricCard('Wh', energy, nimhCategory(payload)),
+      metricCard(c('approx_weight'), payload.mass_display, payload.dimensions_display)
+    );
+    return contentSection('overview', 1, c('nav_overview'), grid);
+  }
+
+  function nimhCategory(payload) {
+    return payload.chemistry === 'Ni-MH' ? c('nimh.category') : c('cat_v');
+  }
+
+  function technicalSection(payload) {
     const company = payload.company || {};
     const nimh = payload.chemistry === 'Ni-MH';
     const card = element('div', 'info-card');
 
-    card.append(label(c('s2')));
-    card.append(row(c('pn'), nimh ? c('nimh.battery_name') : c('pn_v')));
-    card.append(row(c('cat'), nimh ? c('nimh.category') : c('cat_v')));
-    card.append(row(c('mdl'), payload.sales_model));
-    card.append(row(c('bch'), batch.batch));
-    card.append(divider());
+    const identity = element('div', 'spec-group');
+    identity.append(label(c('s2')));
+    identity.append(row(c('pn'), nimh ? c('nimh.battery_name') : c('pn_v')));
+    identity.append(row(c('cat'), nimhCategory(payload)));
+    identity.append(row(c('mdl'), payload.sales_model));
+    identity.append(row(c('bch'), batch.batch));
+    identity.append(row(c('dimensions'), payload.dimensions_display));
 
-    card.append(label(c('s3')));
-    card.append(row(c('loc'), localizedField(company, 'manufacturing_place')));
-    card.append(row(c('dat'), formatDate(batch.manufacture_date)));
-    card.append(divider());
+    const manufacturing = element('div', 'spec-group');
+    manufacturing.append(label(c('s3')));
+    manufacturing.append(row(c('loc'), localizedField(company, 'manufacturing_place')));
+    manufacturing.append(row(c('dat'), formatDate(batch.manufacture_date)));
+    if (batch.short_code) manufacturing.append(row('SN', batch.short_code));
 
-    card.append(label(c('s4')));
-    card.append(row(c('wt'), payload.mass_display));
-    card.append(row(c('v'), `${payload.nominal_voltage_v} V`));
-    card.append(row(c('cap'), payload.capacity_display));
-    card.append(row(c('chem'), payload.chemistry_label));
-    card.append(divider());
+    const specifications = element('div', 'spec-group');
+    specifications.append(label(c('s4')));
+    specifications.append(row(c('wt'), payload.mass_display));
+    specifications.append(row(c('v'), `${payload.nominal_voltage_v} V`));
+    specifications.append(row(c('cap'), payload.capacity_display));
+    specifications.append(row(c('chem'), payload.chemistry_label));
+    card.append(identity, manufacturing, specifications);
+    return contentSection('specs', 3, c('s4'), card);
+  }
 
-    card.append(label(c('s5')));
+  function safetySection(payload) {
+    const nimh = payload.chemistry === 'Ni-MH';
     const badges = element('div', 'hz');
     const heavyRows = payload.heavy_metals ? payload.heavy_metals.rows : [];
     [['Hg', 'hg', 2], ['Cd', 'cd', 1], ['Pb', 'pb', 0]].forEach(([symbol, key, index]) => {
@@ -327,20 +444,24 @@
       );
       badges.append(item);
     });
-    card.append(badges);
-    if (payload.heavy_metals) card.append(heavyMetalTable(payload.heavy_metals, payload.chemistry));
 
-    card.append(label(c('hs_label')));
+    const nodes = [badges];
+    if (payload.heavy_metals) nodes.push(heavyMetalTable(payload.heavy_metals, payload.chemistry));
+    if (nimh) nodes.push(warningCard());
+
+    nodes.push(label(c('hs_label')));
+    nodes[nodes.length - 1].classList.add('safety-subtitle');
     const hazardous = element('div', 'hz hazardous-grid');
     (payload.hazardous_composition || []).forEach((item) => {
       const cardItem = element('div', 'hz-i warn');
       cardItem.append(element('div', 'hz-n', c(item.name_key)), element('div', 'hz-f', item.formula));
       hazardous.append(cardItem);
     });
-    card.append(hazardous);
-    card.append(divider());
+    nodes.push(hazardous);
 
-    card.append(label(c('s6')));
+    const extinguishingLabel = label(c('s6'));
+    extinguishingLabel.classList.add('safety-subtitle');
+    nodes.push(extinguishingLabel);
     const agents = element('div', 'fr');
     if (nimh) {
       agents.style.gridTemplateColumns = '1fr';
@@ -348,16 +469,23 @@
     } else {
       ['ex_water', 'ex_waterbased', 'ex_co2'].forEach((key) => agents.append(element('div', 'fr-i ok', c(key))));
     }
-    card.append(agents);
-    card.append(divider());
+    nodes.push(agents);
+    return contentSection('safety', 4, c('nav_safety'), ...nodes);
+  }
 
-    card.append(label(c('s8')));
-    card.append(chemicalTable(payload.chemical_composition || []));
-    card.append(label(c('s7')));
+  function chemicalSection(payload) {
+    const materialLabel = label(c('s7'));
+    materialLabel.classList.add('safety-subtitle');
     const tags = element('div', 'tags');
     (payload.critical_material_tags || []).forEach((key) => tags.append(element('span', '', c(key))));
-    card.append(tags);
-    return block(card);
+    return contentSection(
+      'chemistry',
+      5,
+      c('nav_chemistry'),
+      chemicalTable(payload.chemical_composition || []),
+      materialLabel,
+      tags
+    );
   }
 
   function symbolItems(nimh) {
@@ -444,8 +572,10 @@
     documents.forEach((item) => {
       const rowItem = element('div', 'rep-item');
       const name = item.name_key ? c(item.name_key) : item.name;
+      const reportName = element('div', 'rep-name', name);
+      if (item.size_kb) reportName.append(element('span', 'rep-meta', `PDF · ${item.size_kb} KB`));
       rowItem.append(
-        element('span', 'rep-name', name),
+        reportName,
         anchor(c('rep_view'), item.url),
         anchor(c('rep_dl'), item.url, 'doc-btn doc-dl', true)
       );
@@ -476,7 +606,8 @@
 
   function render() {
     document.documentElement.lang = language;
-    $('print').textContent = t('print');
+    $('print-label').textContent = t('print');
+    $('print').setAttribute('aria-label', t('print'));
     $('language-label').textContent = t('language');
     syncLanguageUI();
     $('loading-text').textContent = t('loading');
@@ -489,23 +620,31 @@
     const nimh = model.chemistry === 'Ni-MH';
     $('brand').textContent = company.wordmark_main || company.brand || 'BOYAN';
     $('brand-sub').textContent = company.wordmark_sub || 'POWER SUPPLY';
+    $('product-eyebrow').textContent = t('subtitle');
     $('product-title').textContent = model.sales_model;
     $('product-type').textContent = nimh ? c('nimh.battery_name') : c('type');
+    $('product-code').textContent = model.model_code;
+    $('hero-voltage-label').textContent = c('v');
+    $('hero-weight-label').textContent = c('wt');
+    $('hero-batch-label').textContent = c('bch');
+    $('hero-voltage').textContent = `${model.nominal_voltage_v} V`;
+    $('hero-weight').textContent = model.mass_display;
+    $('hero-batch').textContent = batch.batch;
     $('footer-company').textContent = `${localizedField(company, 'manufacturer')} · ${c('eu_regulation')}`;
     $('footer-note').textContent = t('passportNote');
 
     const sections = [
-      manufacturerCard(company),
-      informationCard(model)
+      overviewSection(model),
+      contentSection('manufacturer', 2, c('s1'), manufacturerCard(company)),
+      technicalSection(model),
+      safetySection(model),
+      chemicalSection(model),
+      contentSection('waste', 6, c('nav_recycling'), wasteCard(model.chemistry), complianceMarks()),
+      contentSection('declaration', 7, c('doc_title'), declarationCard(model)),
+      contentSection('reports', 8, c('rep_title'), reportsCard(model.chemistry))
     ];
-    if (nimh) sections.push(warningCard());
-    sections.push(
-      wasteCard(model.chemistry),
-      declarationCard(model),
-      reportsCard(model.chemistry),
-      complianceMarks()
-    );
     $('sections').replaceChildren(...sections);
+    renderNavigation();
 
     const demo = batch.status === 'demo';
     $('demo-banner').hidden = !demo;
