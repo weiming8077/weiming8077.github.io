@@ -110,7 +110,7 @@
     if (contact.childNodes.length) card.append(contact);
     if (company.email) {
       const emailRow = element('div', 'c-row');
-      emailRow.append(element('span', '', 'Email: '));
+      emailRow.append(element('span', '', `${c('email')}: `));
       emailRow.append(anchor(company.email, `mailto:${company.email}`, 'link'));
       card.append(emailRow);
     }
@@ -381,7 +381,7 @@
     $('brand-sub').textContent = company.wordmark_sub || 'POWER SUPPLY';
     $('product-title').textContent = model.sales_model;
     $('product-type').textContent = nimh ? c('nimh.battery_name') : c('type');
-    $('footer-company').textContent = `${company.manufacturer || ''} · EU Battery Regulation (EU) 2023/1542`;
+    $('footer-company').textContent = `${company.manufacturer || ''} · ${c('eu_regulation')}`;
     $('footer-note').textContent = t('passportNote');
 
     const sections = [
