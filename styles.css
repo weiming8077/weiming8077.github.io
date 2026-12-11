@@ -42,10 +42,16 @@ p { overflow-wrap: anywhere; }
 .top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .print-button { min-height: 34px; padding: 6px 8px; border: 0; background: transparent; color: var(--brand-dark); cursor: pointer; font-size: 11px; font-weight: 600; }
 .print-button:hover { text-decoration: underline; }
-.language-control select {
+/* 语言下拉：触发器 + 浮层面板 */
+.language-control { position: relative; }
+.lang-dropdown { position: relative; }
+.lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   width: 132px;
   min-height: 36px;
-  padding: 6px 28px 6px 11px;
+  padding: 6px 10px;
   border: 1px solid rgba(16, 139, 150, .28);
   border-radius: 999px;
   background: rgba(255, 255, 255, .82);
@@ -53,8 +59,71 @@ p { overflow-wrap: anywhere; }
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
+  font-family: inherit;
+  line-height: 1;
+  transition: border-color .15s ease, background .15s ease;
 }
-.language-control select:focus-visible, .print-button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid rgba(16, 139, 150, .30); outline-offset: 2px; }
+.lang-trigger:hover { border-color: rgba(16, 139, 150, .55); background: rgba(255, 255, 255, .95); }
+.lang-trigger-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.lang-arrow { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--brand-dark); transition: transform .15s ease; flex-shrink: 0; }
+.lang-dropdown.open .lang-arrow { transform: rotate(180deg); }
+
+.lang-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  min-width: 210px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid rgba(16, 139, 150, .18);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(11, 94, 102, .24);
+}
+.lang-panel[hidden] { display: none !important; }
+
+.lang-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--brand-dark);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  text-align: left;
+  line-height: 1.2;
+}
+.lang-item:hover { background: rgba(16, 139, 150, .10); }
+.lang-item.active { background: var(--brand); color: #fff; font-weight: 700; }
+.lang-item.active .lang-code { background: rgba(255, 255, 255, .25); color: #fff; }
+.lang-item.active .lang-check { opacity: 1; color: #fff; }
+.lang-flag { width: 22px; height: auto; aspect-ratio: 4 / 3; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .10); flex-shrink: 0; }
+.lang-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(16, 139, 150, .12);
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  flex-shrink: 0;
+}
+.lang-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lang-check { margin-left: auto; color: var(--brand); font-weight: 800; opacity: 0; flex-shrink: 0; }
+
+.lang-trigger:focus-visible, .lang-item:focus-visible, .print-button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid rgba(16, 139, 150, .30); outline-offset: 2px; }
 .demo-banner { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-bottom: 10px; padding: 11px 13px; border-radius: 12px; background: var(--yellow); color: #554818; font-size: 11px; line-height: 1.5; }
 .demo-banner strong { font-size: 10px; }
 
@@ -170,7 +239,9 @@ p { overflow-wrap: anywhere; }
   .wordmark strong { font-size: 17px; }
   .top-actions { gap: 2px; }
   .print-button { padding: 5px; font-size: 10px; }
-  .language-control select { width: 116px; min-height: 34px; padding-left: 9px; font-size: 11px; }
+  .lang-trigger { width: 108px; min-height: 34px; padding: 5px 8px; font-size: 11px; gap: 6px; }
+  .lang-flag { width: 19px; }
+  .lang-panel { min-width: 180px; max-height: 60vh; }
   .head { padding: 22px 15px 18px; }
   .head .m { font-size: 20px; }
   .company-card, .info-card { padding: 14px; }
