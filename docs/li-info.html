@@ -67,7 +67,18 @@
     <p>本产品为便携式电池，碳足迹与数字电池护照要求不适用 / Carbon footprint declaration and digital battery passport are not applicable to this portable battery.</p>
   </section>
 
-  <a class="back" href="../index.html">← Back</a>
+  <a class="back" id="back-link" href="../index.html">← Back</a>
 </main>
+<script>
+(function () {
+  var returnTo = new URLSearchParams(location.search).get('return');
+  if (returnTo) {
+    var target = new URL(returnTo, location.href);
+    if (target.origin === location.origin) {
+      document.getElementById('back-link').href = target.href;
+    }
+  }
+})();
+</script>
 </body>
 </html>
