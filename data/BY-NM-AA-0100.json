@@ -9,7 +9,28 @@
   "rated_capacity_mah": "100",
   "dimensions_mm": "14.5 x 49.6 mm",
   "critical_raw_materials": "@nimh.critical_raw_materials",
-  "hazardous_substances": "@nimh.hazardous_substances",
+  "hazardous_substances": [
+    {
+      "key": "hs_nickel",
+      "cas": "7440-02-0"
+    },
+    {
+      "key": "hs_nickel_hydroxide",
+      "cas": "12054-48-7"
+    },
+    {
+      "key": "hs_cobalt_oxide",
+      "cas": "1307-96-6"
+    },
+    {
+      "key": "hs_potassium_hydroxide",
+      "cas": "1310-58-3"
+    },
+    {
+      "key": "hs_sodium_hydroxide",
+      "cas": "1310-73-2"
+    }
+  ],
   "extinguishing_agent": "@nimh.extinguishing_agent",
   "instructions_safety": "@nimh.instructions_safety",
   "waste_prevention": "@nimh.waste_prevention",
@@ -54,7 +75,15 @@
   "mass_display": "8.5 ± 0.5 g",
   "dimensions_display": "Φ14.5*49.6mm",
   "capacity_display": "100mAh / 0.12Wh",
-  "chemistry_label": "Ni-MH",
+  "chemistry_label": {
+    "zh": "镍金属氢化物（Ni-MH）",
+    "en": "Nickel-metal hydride (Ni-MH)"
+  },
+  "critical_material_tags": [
+    "nimh.material_nickel",
+    "matn_4",
+    "nimh.material_rare_earth"
+  ],
   "chemical_composition": [
     {
       "name_key": "chem_nickel_hydroxide",
@@ -117,40 +146,199 @@
       "hazardous": true
     }
   ],
-  "critical_material_tags": [
-    "nimh.material_nickel",
-    "matn_4",
-    "nimh.material_rare_earth",
-    "nimh.material_iron"
-  ],
   "heavy_metals": {
     "report_no": "TSNEC25004658301",
     "lab": "SGS",
     "date": "2026-01-04",
     "method": "SGS In-House Method; analysis performed by ICP-OES, AAS or Hg-analyzer",
+    "conclusion": {
+      "zh": "合格",
+      "en": "Pass"
+    },
     "rows": [
       {
-        "item": "Lead (Pb)",
+        "item_key": "pb",
         "limit": "0.01",
         "unit": "%",
         "mdl": "0.0010",
         "result": "ND"
       },
       {
-        "item": "Cadmium (Cd)",
+        "item_key": "cd",
         "limit": "0.002",
         "unit": "%",
         "mdl": "0.0010",
         "result": "ND"
       },
       {
-        "item": "Mercury (Hg)",
+        "item_key": "hg",
         "limit": "0.0005",
         "unit": "%",
         "mdl": "0.0001",
         "result": "ND"
       }
-    ],
-    "conclusion": "Pass"
-  }
+    ]
+  },
+  "sections": [
+    {
+      "key": "manufacturer",
+      "type": "builtin",
+      "title_key": "s1",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 1,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "specs",
+      "type": "builtin",
+      "title_key": "s2",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 2,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "chemistry",
+      "type": "builtin",
+      "title_key": "nav_chemistry",
+      "title_namespace": "navigation",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 3,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "heavy_metals",
+      "type": "builtin",
+      "title_key": "heavy_metals_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 4,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "extinguisher",
+      "type": "builtin",
+      "title_key": "extinguisher_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 5,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "waste",
+      "type": "builtin",
+      "title_key": "nav_recycling",
+      "title_namespace": "navigation",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 6,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "safety",
+      "type": "builtin",
+      "title_key": "battery_warning",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 7,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "custom_6b3d2126",
+      "type": "symbols",
+      "title_key": "",
+      "title_namespace": "content",
+      "title": {
+        "zh": "标签和符号含义",
+        "en": ""
+      },
+      "order": 8,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "declaration",
+      "type": "builtin",
+      "title_key": "declaration_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 8,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "documents",
+      "type": "builtin",
+      "title_key": "documents_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 9,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    }
+  ]
 }
