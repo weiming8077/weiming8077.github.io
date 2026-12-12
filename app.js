@@ -14,28 +14,82 @@
   let batch = null;
   let currentError = '';
   let documentsCache = [];
-  let scrollFrame = 0;
 
   const binIcon = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M13 15h22l-2 25H15zM10 11h28M19 11V7h10v4M20 20v13M28 20v13M5 5l38 38"/></g></svg>';
+
+  // B 方案新增文案：仅中英双语，其余语言由 c() 回退英文，避免触碰 466KB 的 content.js。
+  const EXTRA_I18N = {
+    zh: {
+      verify_eyebrow: '欧盟电池法规 · 产品信息',
+      ce_compliant: 'CE 符合',
+      chip_heavy_nd: '重金属 {n} 项未检出',
+      chip_decl_signed: '声明已签署',
+      chip_batch_traceable: '批次可追溯',
+      verify_hint: '向下查看完整证据与合规文件',
+      g2_tail: '{n} 项',
+      g5_tail: '必读',
+      g6_tail: '法规第 6 / 13 条',
+      g7_tail: '{n} 份可下载',
+      sub_reports: '测试报告',
+      view_declaration: '查看声明',
+      field_capacity: '容量',
+      registered_address: '注册地址'
+    },
+    en: {
+      verify_eyebrow: 'EU Battery Regulation · Product Information',
+      ce_compliant: 'CE Compliant',
+      chip_heavy_nd: '{n} heavy metals not detected',
+      chip_decl_signed: 'Declaration signed',
+      chip_batch_traceable: 'Batch traceable',
+      verify_hint: 'Scroll for full evidence and compliance documents',
+      g2_tail: '{n} items',
+      g5_tail: 'Must read',
+      g6_tail: 'Regulation Art. 6 / 13',
+      g7_tail: '{n} downloadable',
+      sub_reports: 'Test reports',
+      view_declaration: 'View declaration',
+      field_capacity: 'Capacity',
+      registered_address: 'Registered address'
+    }
+  };
 
   function t(key) {
     return (TRANSLATIONS[language] && TRANSLATIONS[language][key]) || TRANSLATIONS.en[key] || key;
   }
 
-  // 新内容包同时包含字符串、数组和对象；缺语言时回退英文。
+  // 内容包：先查 CONTENT_I18N，再查 EXTRA_I18N，缺语言回退英文。
   function c(key) {
     const pack = (typeof CONTENT_I18N !== 'undefined') ? CONTENT_I18N : {};
-    const translated = pack[language] && pack[language][key];
+    const langPack = pack[language] || {};
+    const extraLang = EXTRA_I18N[language] || {};
+    let translated = langPack[key];
+    if (translated === undefined || translated === '') translated = extraLang[key];
     if (translated !== undefined && translated !== '') return translated;
     const english = pack.en && pack.en[key];
-    return english !== undefined ? english : key;
+    if (english !== undefined) return english;
+    const extraEn = EXTRA_I18N.en || {};
+    return extraEn[key] !== undefined ? extraEn[key] : key;
+  }
+
+  // 导航短标签：26 语齐全，位于 content.js 的 NAVIGATION_I18N（独立于 CONTENT_I18N）。
+  function nav(key) {
+    const pack = (typeof NAVIGATION_I18N !== 'undefined') ? NAVIGATION_I18N : {};
+    return (pack[language] && pack[language][key]) || (pack.en && pack.en[key]) || key;
+  }
+
+  // 带占位符替换：cf('chip_heavy_nd', { n: 3 })
+  function cf(key, vars) {
+    let text = c(key);
+    Object.keys(vars || {}).forEach((k) => {
+      text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+    });
+    return text;
   }
 
   function localize(value) {
     return (typeof value === 'string' && value.startsWith('@')) ? c(value.slice(1)) : value;
   }
 
-  // 公司名/地址/产地等数据字段：有对应语言版本（如 manufacturer_zh）就用，否则回退默认值。
   function localizedField(obj, base) {
     if (!obj) return '';
     const localized = obj[`${base}_${language}`];
@@ -58,23 +112,7 @@
     return node;
   }
 
-  function block(node) {
-    const wrapper = element('div', 'block');
-    wrapper.append(node);
-    return wrapper;
-  }
-
-  function row(label, value) {
-    const wrapper = element('div', 'row');
-    wrapper.append(element('span', 'l', label), element('span', 'v', localize(value)));
-    return wrapper;
-  }
-
-  function label(text) {
-    return element('div', 'ic-label', text);
-  }
-
-  function anchor(text, href, className = 'doc-btn', download = false) {
+  function anchor(text, href, className = 'doc-act', download = false) {
     const node = element('a', className, text);
     node.href = href;
     node.target = '_blank';
@@ -83,8 +121,7 @@
     return node;
   }
 
-  // 语言下拉：单一权威来源是 .lang-dropdown.open 这一个 class，
-  // 显隐只切换它，不再并行写 style.display，避免状态残留。
+  // ---- 语言下拉（单一权威来源：.lang-dropdown.open） ----
   function initLanguages() {
     const dropdown = $('lang-dropdown');
     const trigger = $('lang-trigger');
@@ -139,13 +176,11 @@
     trigger.addEventListener('click', (e) => { e.stopPropagation(); togglePanel(); });
     panel.addEventListener('click', (e) => e.stopPropagation());
 
-    // 集中关闭入口：点击外部 / Esc
     document.addEventListener('click', () => { if (isOpen()) closePanel(); });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isOpen()) { closePanel(); trigger.focus(); }
     });
 
-    // 键盘导航
     function focusItem(delta) {
       const items = [...panel.querySelectorAll('.lang-item')];
       if (!items.length) return;
@@ -187,7 +222,6 @@
     }
   }
 
-  // 同步触发器显示（国旗 + 名称）与列表选中态；切换语言后由 render() 调用。
   function syncLanguageUI() {
     const flag = $('lang-trigger-flag');
     const name = $('lang-trigger-name');
@@ -202,131 +236,125 @@
     });
   }
 
-  function contentSection(id, index, title, ...nodes) {
-    const section = element('section', 'content-section');
-    section.id = id;
-    section.append(
-      element('div', 'section-label', String(index).padStart(2, '0')),
-      element('h2', 'section-heading', title),
-      ...nodes
+  // ---- B 方案渲染积木 ----
+  function field(labelText, value) {
+    const wrap = element('div', 'field');
+    wrap.append(element('span', 'k', labelText), element('span', 'v', localize(value)));
+    return wrap;
+  }
+  function subhead(text) { return element('div', 'subhead', text); }
+  function valueLine(...nodes) {
+    const wrap = element('div', 'value-line');
+    wrap.append(...nodes);
+    return wrap;
+  }
+  function tag(text, kind) { return element('span', `tag ${kind || ''}`.trim(), text); }
+
+  function group(id, index, title, tail, open, ...nodes) {
+    const d = element('details', 'group');
+    d.id = id;
+    if (open) d.open = true;
+    const summary = element('summary', 'g-head');
+    summary.append(
+      element('span', 'idx', String(index).padStart(2, '0')),
+      element('span', 'title', title)
     );
-    return section;
+    if (tail) summary.append(element('span', 'tail', tail));
+    summary.append(element('span', 'caret', ''));
+    const body = element('div', 'g-body');
+    body.append(...nodes);
+    d.append(summary, body);
+    return d;
   }
 
-  const navigationItems = [
-    ['overview', 'nav_overview'],
-    ['manufacturer', 's1'],
-    ['specs', 's4'],
-    ['safety', 'nav_safety'],
-    ['chemistry', 'nav_chemistry'],
-    ['waste', 'nav_recycling'],
-    ['declaration', 'doc_title'],
-    ['reports', 'rep_title']
-  ];
+  function nimhCategory(payload) {
+    return payload.chemistry === 'Ni-MH' ? c('nimh.category') : c('cat_v');
+  }
 
-  function jumpToSection(button) {
-    const target = $(button.dataset.target);
-    if (!target) return;
-    document.querySelectorAll('.section-nav-button').forEach((item) => {
-      const active = item === button;
-      item.classList.toggle('active', active);
-      if (active) item.setAttribute('aria-current', 'location');
-      else item.removeAttribute('aria-current');
+  function renderVerify() {
+    const heavyRows = (model.heavy_metals && model.heavy_metals.rows) || [];
+    const ndCount = heavyRows.filter((r) => r.result === 'ND').length;
+    const chips = [];
+    if (ndCount > 0) chips.push(element('span', 'status-chip ok', cf('chip_heavy_nd', { n: ndCount })));
+    if (model.doc_url) chips.push(element('span', 'status-chip', c('chip_decl_signed')));
+    if (batch.short_code) chips.push(element('span', 'status-chip', c('chip_batch_traceable')));
+    $('status-row').replaceChildren(...chips);
+
+    const cells = [
+      [c('bch'), batch.batch, 'verify-batch'],
+      [c('dat'), formatDate(batch.manufacture_date), ''],
+      [c('field_capacity'), (model.capacity_display || '').split(' / ')[0], ''],
+      [c('v'), `${model.nominal_voltage_v} V`, '']
+    ];
+    const grid = $('verify-grid');
+    grid.replaceChildren();
+    cells.forEach(([k, v, idAttr]) => {
+      const cell = element('div', 'verify-cell');
+      const val = element('span', 'v', v);
+      if (idAttr) val.id = idAttr;
+      cell.append(element('span', 'k', k), val);
+      grid.append(cell);
     });
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nav = button.closest('.section-nav');
-    const buttonLeft = button.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
-    const navLeft = buttonLeft - (nav.clientWidth - button.offsetWidth) / 2;
-    nav.scrollTo({ left: Math.max(0, navLeft), behavior: reduce ? 'auto' : 'smooth' });
-
-    const scroller = document.querySelector('.main');
-    const navWrap = document.querySelector('.section-nav-wrap');
-    const offset = navWrap.offsetHeight + 20;
-    const rawDestination = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - offset;
-    const destination = Math.max(0, Math.min(rawDestination, scroller.scrollHeight - scroller.clientHeight));
-    const start = scroller.scrollTop;
-    const distance = destination - start;
-    cancelAnimationFrame(scrollFrame);
-    if (reduce || Math.abs(distance) < 2) {
-      scroller.scrollTop = destination;
-      scrollFrame = 0;
-      return;
-    }
-    const startedAt = performance.now();
-    function step(now) {
-      const progress = Math.min(1, (now - startedAt) / 180);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      scroller.scrollTop = start + distance * eased;
-      if (progress < 1) scrollFrame = requestAnimationFrame(step);
-      else scrollFrame = 0;
-    }
-    scrollFrame = requestAnimationFrame(step);
+    $('product-eyebrow').textContent = c('verify_eyebrow');
+    $('ce-pill').textContent = c('ce_compliant');
+    $('verify-hint').textContent = c('verify_hint');
   }
 
-  function renderNavigation() {
-    const nav = $('section-nav');
-    const track = $('section-nav-track');
-    const previous = track.querySelector('.section-nav-button.active');
-    const activeTarget = previous ? previous.dataset.target : 'overview';
-    const horizontalPosition = nav.scrollLeft;
-    nav.setAttribute('aria-label', c('nav_label'));
-    const buttons = navigationItems.map(([target, labelKey]) => {
-      const button = element('button', 'section-nav-button', c(labelKey));
-      button.type = 'button';
-      button.dataset.target = target;
-      const active = target === activeTarget;
-      button.classList.toggle('active', active);
-      if (active) button.setAttribute('aria-current', 'location');
-      button.addEventListener('click', () => jumpToSection(button));
-      return button;
-    });
-    track.replaceChildren(...buttons);
-    nav.scrollLeft = horizontalPosition;
+  function g1Manufacturer(company) {
+    const nodes = [
+      field(c('s1'), localizedField(company, 'manufacturer')),
+      field(c('registered_address'), localizedField(company, 'legal_address')),
+      field(c('loc'), localizedField(company, 'manufacturing_place'))
+    ];
+    if (company.phone) nodes.push(field(c('ph'), company.phone));
+    if (company.mobile) nodes.push(field(c('mob'), company.mobile));
+    if (company.contact_name) nodes.push(field(c('ctc'), company.contact_name));
+    if (company.email) nodes.push(field(c('email'), company.email));
+    if (company.website) nodes.push(field(c('web'), company.website.replace(/^https?:\/\//, '')));
+    return group('g1', 1, c('s1'), '', false, ...nodes);
   }
 
-  function manufacturerCard(company) {
-    const card = element('div', 'company-card');
-    card.append(
-      element('div', 'c-label', c('s1')),
-      element('div', 'c-name', localizedField(company, 'manufacturer')),
-      element('div', 'c-addr', localizedField(company, 'legal_address'))
-    );
-    const contact = element('div', 'contact-group');
-    function contactLine(labelText, value, href) {
-      if (!value) return;
-      const line = element('div', 'c-row');
-      const content = href ? anchor(value, href, 'link') : element('b', '', value);
-      line.append(element('span', '', labelText), content);
-      contact.append(line);
-    }
-    contactLine(c('ph'), company.phone);
-    contactLine(c('mob'), company.mobile);
-    contactLine(c('ctc'), company.contact_name);
-    contactLine(c('email'), company.email, company.email ? `mailto:${company.email}` : '');
-    if (company.website) {
-      const href = /^https?:/i.test(company.website) ? company.website : `https://${company.website}`;
-      contactLine(c('web'), company.website.replace(/^https?:\/\//, ''), href);
-    }
-    if (contact.childNodes.length) card.append(contact);
-    return block(card);
+  function g2Specs() {
+    const company = model.company || {};
+    const nimh = model.chemistry === 'Ni-MH';
+    const nodes = [
+      field(c('pn'), nimh ? c('nimh.battery_name') : c('pn_v')),
+      field(c('cat'), nimhCategory(model)),
+      field(c('mdl'), model.sales_model),
+      field(c('bch'), batch.batch),
+      field(c('dat'), formatDate(batch.manufacture_date)),
+      field(c('loc'), localizedField(company, 'manufacturing_place')),
+      field(c('chem'), model.chemistry_label),
+      field(c('dimensions'), model.dimensions_display),
+      field(c('wt'), model.mass_display),
+      field(c('v'), `${model.nominal_voltage_v} V`),
+      field(c('cap'), model.capacity_display)
+    ];
+    if (batch.short_code) nodes.push(field('SN', batch.short_code));
+    return group('g2', 2, c('s2'), cf('g2_tail', { n: nodes.length }), false, ...nodes);
   }
 
-  function heavyMetalTable(hm, chemistry) {
-    const wrapper = element('details', 'hm-wrap');
-    wrapper.open = true;
-    const translated = chemistry === 'Ni-MH' ? c('nimh.hazardous_table') : null;
-    wrapper.append(element('summary', 'hm-title', translated && translated.title ? translated.title : c('heavy_metals_title')));
-    const body = element('div', 'hm-body');
-    body.append(element('p', 'hm-meta', `${c('report_no')}: ${hm.report_no} · ${hm.lab} · ${hm.date}`));
-    body.append(element('p', 'hm-meta', `${c('test_method')}: ${hm.method}`));
+  function g3HeavyMetals() {
+    const hm = model.heavy_metals;
+    const nimh = model.chemistry === 'Ni-MH';
+    const empty = element('p', 'value-line', c('nd'));
+    if (!hm) return group('g3', 3, c('heavy_metals_title'), '', false, empty);
+
+    const translated = nimh ? c('nimh.hazardous_table') : null;
+    const conclusionLabel = translated && translated.conclusion ? translated.conclusion.label : c('conclusion');
+    const conclusionValue = translated && translated.conclusion ? translated.conclusion.value : c('pass');
+
+    const nodes = [];
+    const note = element('div', 'note');
+    note.append(element('span', '', `${c('report_no')}: ${hm.report_no} · ${hm.lab} · ${hm.date}`));
+    if (hm.method) note.append(element('span', '', `${c('test_method')}: ${hm.method}`));
+    nodes.push(note);
 
     const table = element('table', 'hm-table');
     const thead = document.createElement('thead');
     const head = document.createElement('tr');
-    const headers = translated && translated.cols
-      ? translated.cols
-      : ['', c('limit'), c('unit'), 'MDL', c('result')];
+    const headers = translated && translated.cols ? translated.cols : ['', c('limit'), c('unit'), 'MDL', c('result')];
     headers.forEach((value) => head.append(element('th', '', value)));
     thead.append(head);
     table.append(thead);
@@ -334,167 +362,79 @@
     const tbody = document.createElement('tbody');
     hm.rows.forEach((item, index) => {
       const tr = document.createElement('tr');
-      const translatedName = translated && translated.rows && translated.rows[index]
+      const name = translated && translated.rows && translated.rows[index]
         ? translated.rows[index][0]
         : item.item;
-      [translatedName, item.limit, item.unit, item.mdl, item.result].forEach((value) => tr.append(element('td', '', value)));
+      [name, item.limit, item.unit, item.mdl, item.result].forEach((value) => tr.append(element('td', '', value)));
       tbody.append(tr);
     });
-    const conclusion = element('tr', 'hm-pass');
-    const conclusionLabel = translated && translated.conclusion ? translated.conclusion.label : c('conclusion');
-    const conclusionValue = translated && translated.conclusion ? translated.conclusion.value : c('pass');
-    const first = element('td', '', conclusionLabel);
-    const second = element('td', '', conclusionValue);
-    second.colSpan = 4;
-    conclusion.append(first, second);
-    tbody.append(conclusion);
+    const cRow = element('tr', 'hm-pass');
+    const cFirst = element('td', '', conclusionLabel);
+    const cSecond = element('td', '', conclusionValue);
+    cSecond.colSpan = 4;
+    cRow.append(cFirst, cSecond);
+    tbody.append(cRow);
     table.append(tbody);
-    const tableScroll = element('div', 'hm-table-scroll');
-    tableScroll.append(table);
-    body.append(tableScroll);
-    const reach = chemistry === 'Ni-MH' ? c('nimh.reach_statement') : c('reach_statement');
-    if (reach) body.append(element('p', 'hm-meta', reach));
-    wrapper.append(body);
-    return wrapper;
+
+    const scroll = element('div', 'tbl-scroll');
+    scroll.append(table);
+    nodes.push(scroll);
+    nodes.push(valueLine(tag(conclusionValue, 'ok')));
+    const reach = nimh ? c('nimh.reach_statement') : c('reach_statement');
+    if (reach) nodes.push(appendLines(element('p', 'value-line', reach)));
+
+    const tail = hm.lab ? `${hm.lab} · ${conclusionValue}` : '';
+    return group('g3', 3, c('heavy_metals_title'), tail, false, ...nodes);
   }
 
-  function chemicalTable(composition) {
-    const table = element('div', 'chem-tbl');
-    const header = element('div', 'chem-hdr');
-    header.append(element('span', 'ch-n', c('ch_nm')), element('span', 'ch-p', c('ch_pct')));
-    table.append(header);
+  function chemistryTable(composition) {
+    const table = element('table', 'chem-tbl');
+    const thead = document.createElement('thead');
+    const head = document.createElement('tr');
+    [c('ch_nm'), 'CAS', c('ch_pct')].forEach((value) => head.append(element('th', '', value)));
+    thead.append(head);
+    table.append(thead);
+    const tbody = document.createElement('tbody');
     composition.forEach((item) => {
-      const line = element('div', 'chem-row');
-      const name = element('span', 'ch-n');
+      const tr = document.createElement('tr');
+      const name = element('td', '');
       name.append(element('span', 'chem-name', c(item.name_key)));
-      name.append(element('span', 'chem-formula', item.formula));
-      if (item.cas) name.append(element('span', 'chem-cas', `CAS ${item.cas}`));
-      line.append(name, element('span', 'ch-p', item.percentage));
-      table.append(line);
+      if (item.formula) name.append(element('span', 'chem-formula', ` ${item.formula}`));
+      tr.append(name, element('td', '', item.cas || '—'), element('td', '', item.percentage || ''));
+      tbody.append(tr);
     });
+    table.append(tbody);
     return table;
   }
 
-  function metricCard(labelText, value, note, accent = false) {
-    const card = element('div', `metric${accent ? ' metric-accent' : ''}`);
-    card.append(
-      element('div', 'metric-label', labelText),
-      element('div', 'metric-value', value),
-      element('div', 'metric-note', note)
-    );
-    return card;
-  }
+  function g4Chemistry() {
+    const nodes = [];
+    const scroll = element('div', 'tbl-scroll');
+    scroll.append(chemistryTable(model.chemical_composition || []));
+    nodes.push(scroll);
 
-  function overviewSection(payload) {
-    const grid = element('div', 'metrics-grid');
-    const [capacity, energy] = payload.capacity_display.split(' / ');
-    grid.append(
-      metricCard(c('cap'), capacity, payload.chemistry_label, true),
-      metricCard(c('v'), `${payload.nominal_voltage_v} V`, payload.sales_model),
-      metricCard('Wh', energy, nimhCategory(payload)),
-      metricCard(c('approx_weight'), payload.mass_display, payload.dimensions_display)
-    );
-    return contentSection('overview', 1, c('nav_overview'), grid);
-  }
-
-  function nimhCategory(payload) {
-    return payload.chemistry === 'Ni-MH' ? c('nimh.category') : c('cat_v');
-  }
-
-  function technicalSection(payload) {
-    const company = payload.company || {};
-    const nimh = payload.chemistry === 'Ni-MH';
-    const card = element('div', 'info-card');
-
-    const identity = element('div', 'spec-group');
-    identity.append(label(c('s2')));
-    identity.append(row(c('pn'), nimh ? c('nimh.battery_name') : c('pn_v')));
-    identity.append(row(c('cat'), nimhCategory(payload)));
-    identity.append(row(c('mdl'), payload.sales_model));
-    identity.append(row(c('bch'), batch.batch));
-    identity.append(row(c('dimensions'), payload.dimensions_display));
-
-    const manufacturing = element('div', 'spec-group');
-    manufacturing.append(label(c('s3')));
-    manufacturing.append(row(c('loc'), localizedField(company, 'manufacturing_place')));
-    manufacturing.append(row(c('dat'), formatDate(batch.manufacture_date)));
-    if (batch.short_code) manufacturing.append(row('SN', batch.short_code));
-
-    const specifications = element('div', 'spec-group');
-    specifications.append(label(c('s4')));
-    specifications.append(row(c('wt'), payload.mass_display));
-    specifications.append(row(c('v'), `${payload.nominal_voltage_v} V`));
-    specifications.append(row(c('cap'), payload.capacity_display));
-    specifications.append(row(c('chem'), payload.chemistry_label));
-    card.append(identity, manufacturing, specifications);
-    return contentSection('specs', 3, c('s4'), card);
-  }
-
-  function safetySection(payload) {
-    const nimh = payload.chemistry === 'Ni-MH';
-    const badges = element('div', 'hz');
-    const heavyRows = payload.heavy_metals ? payload.heavy_metals.rows : [];
-    [['Hg', 'hg', 2], ['Cd', 'cd', 1], ['Pb', 'pb', 0]].forEach(([symbol, key, index]) => {
-      const item = element('div', 'hz-i');
-      const result = heavyRows[index] ? heavyRows[index].result : 'ND';
-      item.append(
-        element('div', 'sym', symbol),
-        element('div', 'nm', c(key)),
-        element('div', 'st', result === 'ND' ? c('nd') : result)
-      );
-      badges.append(item);
-    });
-
-    const nodes = [badges];
-    if (payload.heavy_metals) nodes.push(heavyMetalTable(payload.heavy_metals, payload.chemistry));
-    if (nimh) nodes.push(warningCard());
-
-    nodes.push(label(c('hs_label')));
-    nodes[nodes.length - 1].classList.add('safety-subtitle');
-    const hazardous = element('div', 'hz hazardous-grid');
-    (payload.hazardous_composition || []).forEach((item) => {
-      const cardItem = element('div', 'hz-i warn');
-      cardItem.append(element('div', 'hz-n', c(item.name_key)), element('div', 'hz-f', item.formula));
-      hazardous.append(cardItem);
-    });
-    nodes.push(hazardous);
-
-    const extinguishingLabel = label(c('s6'));
-    extinguishingLabel.classList.add('safety-subtitle');
-    nodes.push(extinguishingLabel);
-    const agents = element('div', 'fr');
-    if (nimh) {
-      agents.style.gridTemplateColumns = '1fr';
-      agents.append(element('div', 'fr-i ok', c('nimh.extinguisher_text')));
-    } else {
-      ['ex_water', 'ex_waterbased', 'ex_co2'].forEach((key) => agents.append(element('div', 'fr-i ok', c(key))));
+    const materialTags = model.critical_material_tags || [];
+    if (materialTags.length) {
+      const tags = element('div', 'value-line tags');
+      materialTags.forEach((key) => tags.append(tag(c(key), 'ok')));
+      nodes.push(subhead(c('s7')), tags);
     }
-    nodes.push(agents);
-    return contentSection('safety', 4, c('nav_safety'), ...nodes);
-  }
-
-  function chemicalSection(payload) {
-    const materialLabel = label(c('s7'));
-    materialLabel.classList.add('safety-subtitle');
-    const tags = element('div', 'tags');
-    (payload.critical_material_tags || []).forEach((key) => tags.append(element('span', '', c(key))));
-    return contentSection(
-      'chemistry',
-      5,
-      c('nav_chemistry'),
-      chemicalTable(payload.chemical_composition || []),
-      materialLabel,
-      tags
-    );
+    const hazardous = model.hazardous_composition || [];
+    if (hazardous.length) {
+      const tags = element('div', 'value-line tags');
+      hazardous.forEach((item) => tags.append(tag(c(item.name_key), 'warn')));
+      nodes.push(subhead(c('hs_label')), tags);
+    }
+    return group('g4', 4, nav('nav_chemistry'), cf('g2_tail', { n: (model.chemical_composition || []).length }), false, ...nodes);
   }
 
   function symbolItems(nimh) {
     const list = element('div', 'sym-list');
     const ce = element('div', 'sym-item');
-    const ceIcon = element('span', 'sym-ico ce-mark', 'CE');
+    ce.append(element('span', 'sym-ico ce-mark', 'CE'));
     const ceText = element('span', 'sym-txt');
     ceText.append(element('span', 'sym-n', c('sym_ce_n')), element('span', 'sym-d', c('sym_ce_d')));
-    ce.append(ceIcon, ceText);
+    ce.append(ceText);
 
     const bin = element('div', 'sym-item');
     const binWrap = element('span', 'sym-ico');
@@ -507,93 +447,70 @@
     return list;
   }
 
-  function warningCard() {
-    const details = element('details', 'block waste-card safety-card');
-    details.open = true;
-    details.append(element('summary', '', c('nimh.battery_warning')));
-    const body = element('div', 'waste-body');
-    body.append(appendLines(element('p', '', c('nimh.warning_desc'))));
-    details.append(body);
-    return details;
+  function g5Safety() {
+    const nimh = model.chemistry === 'Ni-MH';
+    const nodes = [];
+    nodes.push(valueLine(tag(c('nimh.battery_warning'), 'bad')));
+    if (nimh) nodes.push(appendLines(element('p', 'value-line', c('nimh.warning_desc'))));
+    const instructions = nimh ? c('nimh.instructions_safety') : c('li.instructions_safety');
+    if (typeof instructions === 'string' && instructions) {
+      nodes.push(appendLines(element('p', 'value-line', instructions)));
+    }
+    return group('g5', 5, nav('nav_safety'), c('g5_tail'), false, ...nodes);
   }
 
-  function wasteCard(chemistry) {
-    const nimh = chemistry === 'Ni-MH';
-    const details = element('details', 'block waste-card');
-    details.open = true;
-    details.append(element('summary', '', nimh ? c('nimh.waste_title') : c('waste_title')));
-    const body = element('div', 'waste-body');
-
+  function g6Waste() {
+    const nimh = model.chemistry === 'Ni-MH';
+    const nodes = [];
+    nodes.push(valueLine(tag(nimh ? c('nimh.separate_collection') : t('separateCollection'), 'bad')));
+    nodes.push(subhead(nimh ? c('nimh.waste_title') : c('waste_title')));
     if (nimh) {
       (c('nimh.waste_sections') || []).forEach((section, index) => {
-        body.append(element('b', '', `${String.fromCharCode(97 + index)}) ${section.title}`));
-        body.append(appendLines(element('p', '', section.content)));
+        nodes.push(element('b', '', `${String.fromCharCode(97 + index)}) ${section.title}`));
+        nodes.push(appendLines(element('p', 'value-line', section.content)));
       });
-      body.append(element('b', '', c('sym_title')), symbolItems(true));
-      body.append(element('b', '', c('waste_f_title')));
-      body.append(appendLines(element('p', '', c('nimh.footer_text'))));
+      nodes.push(subhead(c('sym_title')), symbolItems(true));
+      nodes.push(subhead(c('waste_f_title')));
+      nodes.push(appendLines(element('p', 'value-line', c('nimh.footer_text'))));
     } else {
       ['a', 'b', 'c', 'd'].forEach((letter) => {
-        body.append(element('b', '', c(`waste_${letter}_title`)));
-        body.append(appendLines(element('p', '', c(`waste_${letter}`))));
+        nodes.push(subhead(c(`waste_${letter}_title`)));
+        nodes.push(appendLines(element('p', 'value-line', c(`waste_${letter}`))));
       });
-      body.append(element('b', '', c('sym_title')), symbolItems(false));
-      body.append(element('b', '', c('waste_f_title')));
-      body.append(appendLines(element('p', '', c('waste_f'))));
+      nodes.push(subhead(c('sym_title')), symbolItems(false));
+      nodes.push(subhead(c('waste_f_title')));
+      nodes.push(appendLines(element('p', 'value-line', c('waste_f'))));
     }
-    details.append(body);
-    return details;
+    return group('g6', 6, nav('nav_recycling'), c('g6_tail'), false, ...nodes);
   }
 
-  function declarationCard(payload) {
-    const nimh = payload.chemistry === 'Ni-MH';
-    const card = element('div', 'company-card doc-card');
-    card.append(element('div', 'c-label', c('doc_title')));
-    card.append(appendLines(element('p', 'doc-text', nimh ? c('nimh.conformity_text') : c('doc_text'))));
-    if (payload.doc_url) {
-      const actions = element('div', 'doc-actions');
-      actions.append(
-        anchor(c('doc_view'), payload.doc_url),
-        anchor(c('doc_dl'), payload.doc_url, 'doc-btn doc-dl', true)
-      );
-      card.append(actions);
+  function g7Compliance() {
+    const nimh = model.chemistry === 'Ni-MH';
+    const nodes = [];
+    nodes.push(subhead(c('doc_title')));
+    nodes.push(appendLines(element('p', 'value-line', nimh ? c('nimh.conformity_text') : c('doc_text'))));
+    if (model.doc_url) {
+      const line = element('div', 'value-line');
+      line.append(anchor(c('view_declaration'), model.doc_url, 'doc-act primary'));
+      nodes.push(line);
     }
-    return block(card);
-  }
-
-  function reportsCard(chemistry) {
-    const group = chemistry === 'Li-ion' ? 'li' : 'nimh';
-    const documents = documentsCache.filter((item) => item.group === group || item.group === 'common');
-    const details = element('details', 'block waste-card reports-card');
-    details.open = true;
-    details.append(element('summary', '', c('rep_title')));
-    const body = element('div', 'reports-body');
-    body.append(element('p', 'rep-text', c('rep_text')));
+    const groupKey = model.chemistry === 'Li-ion' ? 'li' : 'nimh';
+    const documents = documentsCache.filter((item) => item.group === groupKey || item.group === 'common');
+    nodes.push(subhead(c('sub_reports')));
     documents.forEach((item) => {
-      const rowItem = element('div', 'rep-item');
+      const rowEl = element('div', 'doc');
       const name = item.name_key ? c(item.name_key) : item.name;
-      const reportName = element('div', 'rep-name', name);
-      if (item.size_kb) reportName.append(element('span', 'rep-meta', `PDF · ${item.size_kb} KB`));
-      rowItem.append(
-        reportName,
+      const nameEl = element('div', 'doc-name');
+      nameEl.append(element('span', '', name));
+      if (item.size_kb) nameEl.append(element('span', 'doc-meta', `PDF · ${item.size_kb} KB`));
+      rowEl.append(
+        nameEl,
         anchor(c('rep_view'), item.url),
-        anchor(c('rep_dl'), item.url, 'doc-btn doc-dl', true)
+        anchor(c('rep_dl'), item.url, 'doc-act', true)
       );
-      body.append(rowItem);
+      nodes.push(rowEl);
     });
-    details.append(body);
-    return details;
-  }
-
-  function complianceMarks() {
-    const card = element('div', 'company-card marks-card');
-    const icons = element('div', 'ico-row');
-    icons.append(element('span', 'ce-mark large', 'CE'));
-    const bin = element('span', 'footer-bin');
-    bin.innerHTML = binIcon;
-    icons.append(bin);
-    card.append(icons);
-    return block(card);
+    return group('g7', 7, c('doc_title'), cf('g7_tail', { n: documents.length }), true, ...nodes);
   }
 
   function formatDate(value) {
@@ -617,34 +534,29 @@
     if (!model || !batch) return;
 
     const company = model.company || {};
-    const nimh = model.chemistry === 'Ni-MH';
     $('brand').textContent = company.wordmark_main || company.brand || 'BOYAN';
     $('brand-sub').textContent = company.wordmark_sub || 'POWER SUPPLY';
-    $('product-eyebrow').textContent = t('subtitle');
     $('product-title').textContent = model.sales_model;
-    $('product-type').textContent = nimh ? c('nimh.battery_name') : c('type');
     $('product-code').textContent = model.model_code;
-    $('hero-voltage-label').textContent = c('v');
-    $('hero-weight-label').textContent = c('wt');
-    $('hero-batch-label').textContent = c('bch');
-    $('hero-voltage').textContent = `${model.nominal_voltage_v} V`;
-    $('hero-weight').textContent = model.mass_display;
-    $('hero-batch').textContent = batch.batch;
     $('footer-company').textContent = `${localizedField(company, 'manufacturer')} · ${c('eu_regulation')}`;
     $('footer-note').textContent = t('passportNote');
 
-    const sections = [
-      overviewSection(model),
-      contentSection('manufacturer', 2, c('s1'), manufacturerCard(company)),
-      technicalSection(model),
-      safetySection(model),
-      chemicalSection(model),
-      contentSection('waste', 6, c('nav_recycling'), wasteCard(model.chemistry), complianceMarks()),
-      contentSection('declaration', 7, c('doc_title'), declarationCard(model)),
-      contentSection('reports', 8, c('rep_title'), reportsCard(model.chemistry))
+    renderVerify();
+    // 重建分组前快照展开状态，避免切换语言时丢失用户已展开的分组（g7 仍默认展开）。
+    const groupsEl = $('groups');
+    const openState = {};
+    groupsEl.querySelectorAll('details.group').forEach((d) => { openState[d.id] = d.hasAttribute('open'); });
+    const groups = [
+      g1Manufacturer(company),
+      g2Specs(),
+      g3HeavyMetals(),
+      g4Chemistry(),
+      g5Safety(),
+      g6Waste(),
+      g7Compliance()
     ];
-    $('sections').replaceChildren(...sections);
-    renderNavigation();
+    groups.forEach((d) => { if (openState[d.id]) d.open = true; });
+    groupsEl.replaceChildren(...groups);
 
     const demo = batch.status === 'demo';
     $('demo-banner').hidden = !demo;
@@ -687,7 +599,7 @@
       let exactBatch = null;
       if (requestedBatch) exactBatch = BatteryLogic.selectBatch(payload, requestedBatch);
       if (!exactBatch && requestedShortCode) exactBatch = BatteryLogic.selectBatchByShortCode(payload, requestedShortCode);
-      if (!exactBatch) exactBatch = BatteryLogic.selectBatchByDate(payload, requestedDate);
+      if (!exactBatch && requestedDate) exactBatch = BatteryLogic.selectBatchByDate(payload, requestedDate);
       if (!exactBatch && payload.batches && payload.batches.length === 1) exactBatch = payload.batches[0];
       if (!exactBatch) {
         fail('errorBatch');
