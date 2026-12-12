@@ -9,7 +9,16 @@
   "rated_capacity_mah": "1200",
   "dimensions_mm": "18.15 x 65 mm",
   "critical_raw_materials": "@li.critical_raw_materials",
-  "hazardous_substances": "@li.hazardous_substances",
+  "hazardous_substances": [
+    {
+      "key": "hs_lithium_manganese_oxide",
+      "cas": "12057-17-9"
+    },
+    {
+      "key": "hs_lithium_hexafluorophosphate",
+      "cas": "21324-40-3"
+    }
+  ],
   "extinguishing_agent": "@li.extinguishing_agent",
   "instructions_safety": "@li.instructions_safety",
   "waste_prevention": "@li.waste_prevention",
@@ -54,7 +63,17 @@
   "mass_display": "34.7 ± 0.5 g",
   "dimensions_display": "Φ18.15*65mm",
   "capacity_display": "1200mAh / 4.44Wh",
-  "chemistry_label": "Li-ion LMO",
+  "chemistry_label": {
+    "zh": "Li-ion LMO",
+    "en": "Li-ion LMO"
+  },
+  "critical_material_tags": [
+    "matn_2",
+    "matn_3",
+    "matn_4",
+    "matn_1",
+    "matn_0"
+  ],
   "chemical_composition": [
     {
       "name_key": "hzn_0",
@@ -105,41 +124,183 @@
       "hazardous": true
     }
   ],
-  "critical_material_tags": [
-    "matn_2",
-    "matn_3",
-    "matn_4",
-    "matn_1",
-    "matn_0"
-  ],
   "heavy_metals": {
     "report_no": "JIYA-241219007RR-01",
     "lab": "JIYA Laboratories",
     "date": "2025-04-01",
     "method": "IEC 62321-5:2013 & IEC 62321-4:2013+AMD1:2017 CSV; analysis performed by ICP-OES",
+    "conclusion": {
+      "zh": "合格",
+      "en": "Pass"
+    },
     "rows": [
       {
-        "item": "Lead (Pb)",
+        "item_key": "pb",
         "limit": "0.01",
         "unit": "%",
         "mdl": "0.0002",
         "result": "ND"
       },
       {
-        "item": "Cadmium (Cd)",
+        "item_key": "cd",
         "limit": "0.002",
         "unit": "%",
         "mdl": "0.0002",
         "result": "ND"
       },
       {
-        "item": "Mercury (Hg)",
+        "item_key": "hg",
         "limit": "0.0005",
         "unit": "%",
         "mdl": "0.0002",
         "result": "ND"
       }
-    ],
-    "conclusion": "Pass"
-  }
+    ]
+  },
+  "sections": [
+    {
+      "key": "manufacturer",
+      "type": "builtin",
+      "title_key": "s1",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 1,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "specs",
+      "type": "builtin",
+      "title_key": "s2",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 2,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "chemistry",
+      "type": "builtin",
+      "title_key": "nav_chemistry",
+      "title_namespace": "navigation",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 3,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "heavy_metals",
+      "type": "builtin",
+      "title_key": "heavy_metals_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 4,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "extinguisher",
+      "type": "builtin",
+      "title_key": "extinguisher_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 5,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "waste",
+      "type": "builtin",
+      "title_key": "nav_recycling",
+      "title_namespace": "navigation",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 6,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "safety",
+      "type": "builtin",
+      "title_key": "battery_warning",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 7,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "declaration",
+      "type": "builtin",
+      "title_key": "declaration_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 8,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    },
+    {
+      "key": "documents",
+      "type": "builtin",
+      "title_key": "documents_title",
+      "title_namespace": "content",
+      "title": {
+        "zh": "",
+        "en": ""
+      },
+      "order": 9,
+      "content": {
+        "zh": "",
+        "en": ""
+      },
+      "media": []
+    }
+  ]
 }
