@@ -17,11 +17,22 @@
 <body>
 <header>
   <h1>EU Declaration of Conformity · Ni-MH</h1>
-  <a class="back" href="../index.html">← Back</a>
+  <a class="back" id="back-link" href="../index.html">← Back</a>
 </header>
 <div class="viewer">
   <embed src="nimh-doc.pdf#toolbar=0&amp;navpanes=0&amp;statusbar=0" type="application/pdf">
 </div>
 <noscript><p class="fallback">This document is provided for on-screen viewing only.</p></noscript>
+<script>
+(function () {
+  var returnTo = new URLSearchParams(location.search).get('return');
+  if (returnTo) {
+    var target = new URL(returnTo, location.href);
+    if (target.origin === location.origin) {
+      document.getElementById('back-link').href = target.href;
+    }
+  }
+})();
+</script>
 </body>
 </html>
