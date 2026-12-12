@@ -6,12 +6,13 @@
 <title>EU Declaration of Conformity — BOYAN Ni-MH</title>
 <style>
   body{margin:0;background:#171b1d;color:#e8e8e8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  header{padding:14px 18px;border-bottom:1px solid #2c3235;display:flex;align-items:center;gap:12px}
-  h1{font-size:15px;margin:0;font-weight:600}
-  .back{color:#9fb3bd;text-decoration:none;font-size:13px;white-space:nowrap}
-  .viewer{height:calc(100dvh - 54px)}
-  embed{width:100%;height:100%;border:0;display:block}
-  .fallback{padding:24px;font-size:14px;line-height:1.8}
+  header{padding:14px 18px;border-bottom:1px solid #2c3235;display:flex;align-items:center;gap:12px;background:#171b1d}
+  h1{font-size:15px;margin:0;font-weight:600;line-height:1.4}
+  .back{margin-left:auto;color:#9fb3bd;text-decoration:none;font-size:13px;white-space:nowrap}
+  main{max-width:960px;margin:0 auto;padding:16px;background:#262b2e}
+  .document-page{display:block;width:100%;height:auto;margin:0;background:#fff;box-shadow:0 1px 8px #0004}
+  .pdf-download{display:block;max-width:960px;margin:0 auto;padding:14px 18px 24px;color:#9fc6dd;font-size:14px}
+  @media(max-width:600px){header{padding:12px 14px}main{padding:8px}.document-page{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -19,10 +20,10 @@
   <h1>EU Declaration of Conformity · Ni-MH</h1>
   <a class="back" id="back-link" href="../index.html">← Back</a>
 </header>
-<div class="viewer">
-  <embed src="nimh-doc.pdf#toolbar=0&amp;navpanes=0&amp;statusbar=0" type="application/pdf">
-</div>
-<noscript><p class="fallback">This document is provided for on-screen viewing only.</p></noscript>
+<main>
+  <img class="document-page" src="nimh-doc-page-1.png" alt="EU Declaration of Conformity — Ni-MH, page 1">
+</main>
+<a class="pdf-download" href="nimh-doc.pdf" download>Download original PDF</a>
 <script>
 (function () {
   var returnTo = new URLSearchParams(location.search).get('return');
