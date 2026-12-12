@@ -122,6 +122,7 @@ p { overflow-wrap: anywhere; }
 .verify-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--surface); }
 .verify-cell .k { display: block; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .verify-cell.wide { grid-column: 1 / -1; }
+.verify-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
 .verify-cell .v { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .verify-hint { padding: 4px 16px 14px; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
 
@@ -150,6 +151,8 @@ p { overflow-wrap: anywhere; }
 .tag.ok { background: var(--ok-bg); color: var(--ok); }
 .tag.warn { background: var(--danger-bg); color: var(--danger); }
 .tag.bad { background: #f0d9d4; color: #8a3f35; }
+.warning-label { display: flex; align-items: center; gap: 8px; }
+.warning-label img { flex: 0 0 34px; width: 34px; height: 34px; object-fit: contain; }
 .note { display: flex; flex-wrap: wrap; gap: 5px 14px; padding: 9px 12px; border-radius: 10px; background: var(--paper); color: var(--muted); font-size: 10px; line-height: 1.7; margin-bottom: 10px; overflow-wrap: anywhere; }
 .note span { overflow-wrap: anywhere; }
 
@@ -168,6 +171,10 @@ p { overflow-wrap: anywhere; }
 .sym-item { display: flex; align-items: flex-start; gap: 10px; }
 .sym-ico { flex: 0 0 30px; width: 30px; min-height: 28px; display: flex; align-items: center; justify-content: center; color: var(--ink); }
 .sym-ico svg { width: 28px; height: 28px; }
+.sym-item img { flex: 0 0 34px; width: 34px; height: 34px; object-fit: contain; }
+.doc-figure { display: grid; gap: 6px; margin: 10px 0; }
+.doc-figure img { width: 100%; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.doc-caption { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .sym-txt { flex: 1; min-width: 0; }
 .sym-n { display: block; color: var(--ink); font-size: 11px; font-weight: 700; }
 .sym-d { display: block; margin-top: 3px; color: #606970; font-size: 10px; line-height: 1.6; }
