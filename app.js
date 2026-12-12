@@ -31,7 +31,8 @@
       g6_tail: '法规第 6 / 13 条',
       g7_tail: '{n} 份可下载',
       sub_reports: '测试报告',
-      view_declaration: '查看声明',
+      sub_other: '其他文件',
+      view_declaration: '查看文件',
       field_capacity: '容量',
       registered_address: '注册地址',
       complies_regulation: '符合欧盟法规 (EU) 2023/1542'
@@ -48,7 +49,8 @@
       g6_tail: 'Regulation Art. 6 / 13',
       g7_tail: '{n} downloadable',
       sub_reports: 'Test reports',
-      view_declaration: 'View declaration',
+      sub_other: 'Other documents',
+      view_declaration: 'View file',
       field_capacity: 'Capacity',
       registered_address: 'Registered address',
       complies_regulation: 'Complies with EU Regulation (EU) 2023/1542'
@@ -269,6 +271,80 @@
     return d;
   }
 
+  // ---- 板块配置：后台可增删改排序，前端按配置渲染 ----
+
+  const DEFAULT_SECTIONS = [
+    { key: 'manufacturer', type: 'builtin', title_key: 's1', title_namespace: 'content' },
+    { key: 'specs', type: 'builtin', title_key: 's2', title_namespace: 'content' },
+    { key: 'chemistry', type: 'builtin', title_key: 'nav_chemistry', title_namespace: 'navigation' },
+    { key: 'heavy_metals', type: 'builtin', title_key: 'heavy_metals_title', title_namespace: 'content' },
+    { key: 'extinguisher', type: 'builtin', title_key: 'extinguisher_title', title_namespace: 'content' },
+    { key: 'waste', type: 'builtin', title_key: 'nav_recycling', title_namespace: 'navigation' },
+    { key: 'safety', type: 'builtin', title_key: 'battery_warning', title_namespace: 'content' },
+    { key: 'declaration', type: 'builtin', title_key: 'declaration_title', title_namespace: 'content' },
+    { key: 'documents', type: 'builtin', title_key: 'documents_title', title_namespace: 'content' }
+  ];
+
+  function pairText(pair) {
+    if (!pair) return '';
+    if (language === 'zh') return pair.zh || pair.en || '';
+    return pair.en || pair.zh || '';
+  }
+
+  function sectionTitle(section, fallback) {
+    const zh = (section.title && section.title.zh) || '';
+    const en = (section.title && section.title.en) || '';
+    if (language === 'zh' && zh) return zh;
+    if (en) return en;
+    if (zh) return zh;
+    return fallback || '';
+  }
+
+  function mediaFigure(item) {
+    const figure = element('div', 'doc-figure');
+    const img = document.createElement('img');
+    img.src = item.url;
+    img.alt = pairText(item.alt);
+    img.loading = 'lazy';
+    figure.append(img);
+    const caption = pairText(item.caption);
+    if (caption) figure.append(element('span', 'doc-caption', caption));
+    return figure;
+  }
+
+  function richTextSection(section) {
+    const nodes = [];
+    const text = pairText(section.content);
+    if (text) nodes.push(appendLines(element('p', 'value-line', text)));
+    (section.media || []).forEach((item) => nodes.push(mediaFigure(item)));
+    return nodes.length ? { title: '', tail: '', nodes } : null;
+  }
+
+  function symbolsSection(section) {
+    const media = section.media || [];
+    const nodes = [];
+    const text = pairText(section.content);
+    if (text) nodes.push(appendLines(element('p', 'value-line', text)));
+    if (media.length) {
+      const list = element('div', 'sym-list');
+      media.forEach((item) => {
+        const wrap = element('div', 'sym-item');
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = pairText(item.alt);
+        img.loading = 'lazy';
+        wrap.append(img);
+        const txt = element('span', 'sym-txt');
+        const caption = pairText(item.caption);
+        if (caption) txt.append(element('span', 'sym-n', caption));
+        wrap.append(txt);
+        list.append(wrap);
+      });
+      nodes.push(list);
+    }
+    return nodes.length ? { title: '', tail: '', nodes } : null;
+  }
+
   function nimhCategory(payload) {
     return payload.chemistry === 'Ni-MH' ? c('nimh.category') : c('cat_v');
   }
@@ -280,23 +356,30 @@
     if (ndCount > 0) chips.push(element('span', 'status-chip ok', cf('chip_heavy_nd', { n: ndCount })));
     if (model.doc_url) chips.push(element('span', 'status-chip', c('chip_decl_signed')));
     if (batch.short_code) chips.push(element('span', 'status-chip', c('chip_batch_traceable')));
-    $('status-row').replaceChildren(...chips);
 
-    const cells = [
-      [c('bch'), batch.batch, 'verify-batch', false],
-      [c('dat'), formatDate(batch.manufacture_date), '', false],
-      ['', c('complies_regulation'), '', true]
-    ];
+    // 顶部状态行清空：三枚标语下移到"符合欧盟法规"上方
+    const topRow = $('status-row');
+    topRow.replaceChildren();
+    topRow.hidden = true;
+
     const grid = $('verify-grid');
     grid.replaceChildren();
-    cells.forEach(([k, v, idAttr, wide]) => {
+    const addCell = (k, v, idAttr, wide) => {
       const cell = element('div', wide ? 'verify-cell wide' : 'verify-cell');
       const val = element('span', 'v', v);
       if (idAttr) val.id = idAttr;
       if (k) cell.append(element('span', 'k', k));
       cell.append(val);
       grid.append(cell);
-    });
+    };
+    addCell(c('bch'), batch.batch, 'verify-batch', false);
+    addCell(c('dat'), formatDate(batch.manufacture_date), '', false);
+    if (chips.length) {
+      const chipsRow = element('div', 'verify-chips');
+      chipsRow.append(...chips);
+      grid.append(chipsRow);
+    }
+    addCell('', c('complies_regulation'), '', true);
 
     $('product-eyebrow').textContent = c('verify_eyebrow');
     $('ce-pill').textContent = c('ce_compliant');
@@ -314,7 +397,7 @@
     if (company.contact_name) nodes.push(field(c('ctc'), company.contact_name));
     if (company.email) nodes.push(field(c('email'), company.email));
     if (company.website) nodes.push(field(c('web'), company.website.replace(/^https?:\/\//, '')));
-    return group('g1', 1, c('s1'), '', false, ...nodes);
+    return { title: c('s1'), tail: '', nodes };
   }
 
   function g2Specs() {
@@ -327,21 +410,21 @@
       field(c('bch'), batch.batch),
       field(c('dat'), formatDate(batch.manufacture_date)),
       field(c('loc'), localizedField(company, 'manufacturing_place')),
-      field(c('chem'), model.chemistry_label),
+      field(c('chem'), pairText(model.chemistry_label)),
       field(c('dimensions'), model.dimensions_display),
       field(c('wt'), model.mass_display),
       field(c('v'), `${model.nominal_voltage_v} V`),
       field(c('cap'), model.capacity_display)
     ];
     if (batch.short_code) nodes.push(field('SN', batch.short_code));
-    return group('g2', 2, c('s2'), cf('g2_tail', { n: nodes.length }), false, ...nodes);
+    return { title: c('s2'), tail: cf('g2_tail', { n: nodes.length }), nodes };
   }
 
   function g3HeavyMetals() {
     const hm = model.heavy_metals;
     const nimh = model.chemistry === 'Ni-MH';
     const empty = element('p', 'value-line', c('nd'));
-    if (!hm) return group('g3', 3, c('heavy_metals_title'), '', false, empty);
+    if (!hm) return { title: c('heavy_metals_title'), tail: '', nodes: [empty] };
 
     const translated = nimh ? c('nimh.hazardous_table') : null;
     const conclusionLabel = translated && translated.conclusion ? translated.conclusion.label : c('conclusion');
@@ -362,11 +445,9 @@
     table.append(thead);
 
     const tbody = document.createElement('tbody');
-    hm.rows.forEach((item, index) => {
+    hm.rows.forEach((item) => {
       const tr = document.createElement('tr');
-      const name = translated && translated.rows && translated.rows[index]
-        ? translated.rows[index][0]
-        : item.item;
+      const name = (item.item_key && c(item.item_key)) || item.item || '';
       [name, item.limit, item.unit, item.mdl, item.result].forEach((value) => tr.append(element('td', '', value)));
       tbody.append(tr);
     });
@@ -381,28 +462,24 @@
     const scroll = element('div', 'tbl-scroll');
     scroll.append(table);
     nodes.push(scroll);
-    nodes.push(valueLine(tag(conclusionValue, 'ok')));
     const reach = nimh ? c('nimh.reach_statement') : c('reach_statement');
     if (reach) nodes.push(appendLines(element('p', 'value-line', reach)));
 
     const tail = hm.lab ? `${hm.lab} · ${conclusionValue}` : '';
-    return group('g3', 3, c('heavy_metals_title'), tail, false, ...nodes);
+    return { title: c('heavy_metals_title'), tail, nodes };
   }
 
-  function chemistryTable(composition) {
+  function hazardousTable(substances) {
     const table = element('table', 'chem-tbl');
     const thead = document.createElement('thead');
     const head = document.createElement('tr');
-    [c('ch_nm'), 'CAS', c('ch_pct')].forEach((value) => head.append(element('th', '', value)));
+    [c('ch_nm'), 'CAS'].forEach((value) => head.append(element('th', '', value)));
     thead.append(head);
     table.append(thead);
     const tbody = document.createElement('tbody');
-    composition.forEach((item) => {
+    (substances || []).forEach((item) => {
       const tr = document.createElement('tr');
-      const name = element('td', '');
-      name.append(element('span', 'chem-name', c(item.name_key)));
-      if (item.formula) name.append(element('span', 'chem-formula', ` ${item.formula}`));
-      tr.append(name, element('td', '', item.cas || '—'), element('td', '', item.percentage || ''));
+      tr.append(element('td', '', c(item.key) || item.key), element('td', '', item.cas || '—'));
       tbody.append(tr);
     });
     table.append(tbody);
@@ -411,54 +488,87 @@
 
   function g4Chemistry() {
     const nodes = [];
-    const scroll = element('div', 'tbl-scroll');
-    scroll.append(chemistryTable(model.chemical_composition || []));
-    nodes.push(scroll);
 
+    // 关键原材料（>0.1%）
     const materialTags = model.critical_material_tags || [];
     if (materialTags.length) {
       const tags = element('div', 'value-line tags');
       materialTags.forEach((key) => tags.append(tag(c(key), 'ok')));
       nodes.push(subhead(c('s7')), tags);
     }
-    const hazardous = model.hazardous_composition || [];
+
+    // 除铅、汞、镉外的其他有害物质（EC 1272/2008）：IUPAC 名称 + CAS
+    const hazardous = model.hazardous_substances || [];
     if (hazardous.length) {
-      const tags = element('div', 'value-line tags');
-      hazardous.forEach((item) => tags.append(tag(c(item.name_key), 'warn')));
-      nodes.push(subhead(c('hs_label')), tags);
+      nodes.push(subhead(c('hs_label')));
+      const note = element('div', 'note');
+      note.append(element('span', '', c('hs_ec_note')));
+      nodes.push(note);
+      const scroll = element('div', 'tbl-scroll');
+      scroll.append(hazardousTable(hazardous));
+      nodes.push(scroll);
     }
-    return group('g4', 4, nav('nav_chemistry'), cf('g2_tail', { n: (model.chemical_composition || []).length }), false, ...nodes);
+
+    const tail = cf('g2_tail', { n: hazardous.length });
+    return { title: c('nav_chemistry'), tail, nodes };
+  }
+
+  function symImg(src, alt) {
+    const img = document.createElement('img');
+    img.className = 'sym-png';
+    img.src = src;
+    img.alt = alt || '';
+    img.loading = 'lazy';
+    return img;
   }
 
   function symbolItems(nimh) {
     const list = element('div', 'sym-list');
     const ce = element('div', 'sym-item');
-    ce.append(element('span', 'sym-ico ce-mark', 'CE'));
+    ce.append(symImg('assets/symbols/ce-mark.png', 'CE'));
     const ceText = element('span', 'sym-txt');
     ceText.append(element('span', 'sym-n', c('sym_ce_n')), element('span', 'sym-d', c('sym_ce_d')));
     ce.append(ceText);
 
     const bin = element('div', 'sym-item');
-    const binWrap = element('span', 'sym-ico');
-    binWrap.innerHTML = binIcon;
+    bin.append(symImg('assets/symbols/bin-crossed.png', c('sym_bin_n')));
     const binText = element('span', 'sym-txt');
     binText.append(element('span', 'sym-n', c('sym_bin_n')), element('span', 'sym-d', c('sym_bin_d')));
-    bin.append(binWrap, binText);
+    bin.append(binText);
     list.append(ce, bin);
     if (nimh) list.append(appendLines(element('p', 'symbol-extra', c('nimh.disclaimer_text'))));
     return list;
   }
 
+  function g5Extinguisher() {
+    const nodes = [
+      field(c('ex_class_title'), c('ex_class')),
+      field(c('ex_agents_title'), c('ex_agents'))
+    ];
+    const tip = element('div', 'note');
+    tip.append(
+      element('b', '', c('ex_tip_title')),
+      document.createTextNode(' '),
+      appendLines(element('span', '', c('ex_tip')))
+    );
+    nodes.push(tip);
+    return { title: c('extinguisher_title'), tail: '', nodes };
+  }
+
   function g5Safety() {
     const nimh = model.chemistry === 'Ni-MH';
     const nodes = [];
-    nodes.push(valueLine(tag(c('nimh.battery_warning'), 'bad')));
+    const warningLabel = valueLine(tag(c('nimh.battery_warning'), 'bad'));
+    warningLabel.classList.add('warning-label');
+    warningLabel.append(symImg('assets/symbols/keep-children-away.png', c('keep_children_away')));
+    nodes.push(warningLabel);
+
     if (nimh) nodes.push(appendLines(element('p', 'value-line', c('nimh.warning_desc'))));
     const instructions = nimh ? c('nimh.instructions_safety') : c('li.instructions_safety');
     if (typeof instructions === 'string' && instructions) {
       nodes.push(appendLines(element('p', 'value-line', instructions)));
     }
-    return group('g5', 5, nav('nav_safety'), c('g5_tail'), false, ...nodes);
+    return { title: c('battery_warning'), tail: c('g5_tail'), nodes };
   }
 
   function g6Waste() {
@@ -483,36 +593,89 @@
       nodes.push(subhead(c('waste_f_title')));
       nodes.push(appendLines(element('p', 'value-line', c('waste_f'))));
     }
-    return group('g6', 6, nav('nav_recycling'), c('g6_tail'), false, ...nodes);
+    return { title: nav('nav_recycling'), tail: c('g6_tail'), nodes };
   }
 
-  function g7Compliance() {
+  function documentMatches(item) {
+    const scopes = item.scopes || [];
+    const groupKey = model.chemistry === 'Li-ion' ? 'li' : 'nimh';
+    if (!scopes.length) {
+      // 兼容旧清单：没有 scopes 时按原来的目录分组过滤。
+      return item.group === groupKey || item.group === 'common';
+    }
+    const batchKey = `${model.model_code}/${batch.batch}`;
+    return scopes.some((scope) => {
+      if (scope.type === 'all') return true;
+      if (scope.type === 'chemistry') return scope.key === groupKey;
+      if (scope.type === 'model') return scope.key === model.model_code;
+      if (scope.type === 'batch') return scope.key === batchKey;
+      return false;
+    });
+  }
+
+  function docRow(item) {
+    const rowEl = element('div', 'doc');
+    const name = item.name_key ? c(item.name_key) : (pairText(item.title) || item.name);
+    const nameEl = element('div', 'doc-name');
+    nameEl.append(element('span', '', name));
+    if (item.size_kb) nameEl.append(element('span', 'doc-meta', `PDF · ${item.size_kb} KB`));
+    rowEl.append(
+      nameEl,
+      anchor(c('rep_view'), item.url),
+      anchor(c('rep_dl'), item.url, 'doc-act', true)
+    );
+    return rowEl;
+  }
+
+  function declarationHref(url) {
+    const target = new URL(url, location.href);
+    target.searchParams.set('return', `${location.pathname}${location.search}${location.hash}`);
+    return target.href;
+  }
+
+  function gDeclaration() {
     const nimh = model.chemistry === 'Ni-MH';
     const nodes = [];
-    nodes.push(subhead(c('doc_title')));
     nodes.push(appendLines(element('p', 'value-line', nimh ? c('nimh.conformity_text') : c('doc_text'))));
-    if (model.doc_url) {
+    const available = documentsCache.filter(documentMatches);
+    const declarations = available.filter((item) => item.category === 'declaration');
+    if (declarations.length) {
+      declarations.forEach((item) => {
+        const line = element('div', 'value-line');
+        const link = anchor(c('view_declaration'), declarationHref(item.url), 'doc-act primary');
+        link.target = '_self';
+        line.append(link);
+        nodes.push(line);
+      });
+    } else if (model.doc_url) {
       const line = element('div', 'value-line');
-      line.append(anchor(c('view_declaration'), model.doc_url, 'doc-act primary'));
+      const link = anchor(c('view_declaration'), declarationHref(model.doc_url), 'doc-act primary');
+      link.target = '_self';
+      line.append(link);
       nodes.push(line);
     }
-    const groupKey = model.chemistry === 'Li-ion' ? 'li' : 'nimh';
-    const documents = documentsCache.filter((item) => item.group === groupKey || item.group === 'common');
-    nodes.push(subhead(c('sub_reports')));
-    documents.forEach((item) => {
-      const rowEl = element('div', 'doc');
-      const name = item.name_key ? c(item.name_key) : item.name;
-      const nameEl = element('div', 'doc-name');
-      nameEl.append(element('span', '', name));
-      if (item.size_kb) nameEl.append(element('span', 'doc-meta', `PDF · ${item.size_kb} KB`));
-      rowEl.append(
-        nameEl,
-        anchor(c('rep_view'), item.url),
-        anchor(c('rep_dl'), item.url, 'doc-act', true)
-      );
-      nodes.push(rowEl);
+    return { title: c('declaration_title'), tail: '', nodes };
+  }
+
+  function gDocuments() {
+    const nodes = [];
+    const available = documentsCache.filter(documentMatches);
+    const reports = available.filter((item) => item.category !== 'declaration');
+    const sections = [
+      ['test_report', c('sub_reports')],
+      ['msds', 'MSDS'],
+      ['other', c('sub_other')]
+    ];
+    let count = 0;
+    sections.forEach(([category, label]) => {
+      const items = reports.filter((item) => (item.category || 'other') === category);
+      if (!items.length) return;
+      count += items.length;
+      nodes.push(subhead(label));
+      items.forEach((item) => nodes.push(docRow(item)));
     });
-    return group('g7', 7, c('doc_title'), cf('g7_tail', { n: documents.length }), false, ...nodes);
+    if (!count) nodes.push(element('p', 'value-line', '—'));
+    return { title: c('documents_title'), tail: cf('g7_tail', { n: count }), nodes };
   }
 
   function formatDate(value) {
@@ -542,20 +705,52 @@
     $('product-code').textContent = model.model_code;
     $('footer-company').textContent = `${localizedField(company, 'manufacturer')} · ${c('eu_regulation')}`;
 
+    const BUILTIN_RENDERERS = {
+      manufacturer: g1Manufacturer,
+      specs: g2Specs,
+      chemistry: g4Chemistry,
+      heavy_metals: g3HeavyMetals,
+      extinguisher: g5Extinguisher,
+      waste: g6Waste,
+      safety: g5Safety,
+      declaration: gDeclaration,
+      documents: gDocuments
+    };
+
+    function buildSections() {
+      const configured = Array.isArray(model.sections) && model.sections.length
+        ? model.sections
+        : DEFAULT_SECTIONS;
+      const groups = [];
+      configured.forEach((section) => {
+        const index = groups.length + 1;
+        const node = buildSection(section, index);
+        if (node) groups.push(node);
+      });
+      return groups;
+    }
+
+    function buildSection(section, index) {
+      const type = section.type || 'builtin';
+      const renderer = BUILTIN_RENDERERS[section.key];
+      // 已知内置 key 始终按内置渲染：即使配置里的 type 是历史脏值，也不会出现空白页。
+      if (renderer && (type === 'builtin' || (type !== 'rich_text' && type !== 'symbols'))) {
+        const desc = renderer(model.company || {});
+        if (!desc) return null;
+        return group(`g${index}`, index, sectionTitle(section, desc.title), desc.tail, false, ...desc.nodes);
+      }
+      if (type === 'builtin') return null;
+      const desc = type === 'symbols' ? symbolsSection(section) : richTextSection(section);
+      if (!desc) return null;
+      return group(`g${index}`, index, sectionTitle(section, ''), desc.tail, false, ...desc.nodes);
+    }
+
     renderVerify();
     // 重建分组前快照展开状态，避免切换语言时丢失用户已展开的分组。
     const groupsEl = $('groups');
     const openState = {};
     groupsEl.querySelectorAll('details.group').forEach((d) => { openState[d.id] = d.hasAttribute('open'); });
-    const groups = [
-      g1Manufacturer(company),
-      g2Specs(),
-      g3HeavyMetals(),
-      g4Chemistry(),
-      g5Safety(),
-      g6Waste(),
-      g7Compliance()
-    ];
+    const groups = buildSections();
     groups.forEach((d) => { if (openState[d.id]) d.open = true; });
     groupsEl.replaceChildren(...groups);
 
