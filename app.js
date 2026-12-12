@@ -621,7 +621,7 @@
     if (item.size_kb) nameEl.append(element('span', 'doc-meta', `PDF · ${item.size_kb} KB`));
     rowEl.append(
       nameEl,
-      anchor(c('rep_view'), item.url),
+      anchor(c('rep_view'), item.url, 'doc-act primary'),
       anchor(c('rep_dl'), item.url, 'doc-act', true)
     );
     return rowEl;
@@ -759,7 +759,7 @@
       groupsEl.dataset.accordion = '1';
       groupsEl.addEventListener('toggle', (event) => {
         const current = event.target;
-        if (!current.classList || !current.classList.contains('group') || !current.open) return;
+        if (!current.classList || !current.classList.contains('group') || !current.open || printGroupStates) return;
         groupsEl.querySelectorAll('details.group[open]').forEach((other) => {
           if (other !== current) other.open = false;
         });
@@ -781,6 +781,21 @@
     $('error-title').textContent = t('errorTitle');
     $('error-message').textContent = t(key);
   }
+
+  let printGroupStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (printGroupStates) return;
+    const groups = Array.from(document.querySelectorAll('details.group'));
+    printGroupStates = groups.map((group) => group.open);
+    groups.forEach((group) => { group.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    if (!printGroupStates) return;
+    document.querySelectorAll('details.group').forEach((group, index) => {
+      group.open = Boolean(printGroupStates[index]);
+    });
+    printGroupStates = null;
+  });
 
   async function load() {
     initLanguages();
