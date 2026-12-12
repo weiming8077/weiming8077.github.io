@@ -158,10 +158,14 @@ p { overflow-wrap: anywhere; }
 
 /* 表格 */
 .tbl-scroll { overflow-x: auto; border-radius: 12px; background: var(--paper); margin: 6px 0 10px; }
-.hm-table, .chem-tbl { width: 100%; min-width: 320px; border-collapse: collapse; font-size: 11px; line-height: 1.5; }
+.hm-table, .chem-tbl { width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.5; }
+.hm-table { min-width: 320px; }
+.chem-tbl { min-width: 0; table-layout: fixed; }
 .hm-table th, .hm-table td, .chem-tbl th, .chem-tbl td { padding: 9px 8px; text-align: right; white-space: nowrap; }
 .hm-table th, .chem-tbl th { color: #6b747a; font-weight: 650; border-bottom: 1px solid var(--surface); }
 .hm-table th:first-child, .hm-table td:first-child, .chem-tbl th:first-child, .chem-tbl td:first-child { text-align: left; }
+.chem-tbl th:first-child, .chem-tbl td:first-child { white-space: normal; overflow-wrap: anywhere; }
+.chem-tbl th:last-child, .chem-tbl td:last-child { width: 108px; text-align: left; }
 .hm-table .hm-pass td { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
 .chem-name { font-weight: 650; }
 .chem-formula { margin-left: 4px; font-weight: 650; white-space: nowrap; }
@@ -187,8 +191,8 @@ p { overflow-wrap: anywhere; }
 .doc-meta { display: block; margin-top: 2px; color: #7a8288; font-size: 9px; font-weight: 500; }
 .doc-act { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 11px; border-radius: 999px; background: var(--band); color: #fff; font-size: 10px; font-weight: 650; line-height: 1.25; text-decoration: none; white-space: nowrap; transition: background 160ms var(--ease); }
 .doc-act:hover { background: var(--band-2); }
-.doc-act.primary { background: var(--lime); color: var(--band); }
-.doc-act.primary:hover { background: #c9a88c; }
+.doc-act.primary { background: var(--gold); color: var(--ink); }
+.doc-act.primary:hover { background: #e5b33f; }
 
 .foot { padding: 24px 10px 8px; color: #7a8288; font-size: 9px; line-height: 1.75; text-align: center; }
 .foot p + p { margin-top: 5px; }
@@ -218,7 +222,7 @@ p { overflow-wrap: anywhere; }
 @media print {
   html, body { height: auto; background: #fff; }
   .main { max-width: none; min-height: 0; padding: 0; background: #fff; }
-  .topbar, .demo-banner, .verify-hint, .g-head .caret { display: none !important; }
+  .topbar, .demo-banner, .verify-hint, .g-head .caret, .skip-link { display: none !important; }
   .verify, .group { break-inside: avoid; margin-top: 18px; }
   /* 打印时强制所有折叠组展开 */
   details.group .g-body { display: block !important; }
