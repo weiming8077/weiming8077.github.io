@@ -292,32 +292,15 @@
     ]
   },
   {
-    "name": "IEC62133-AA-Report.pdf",
-    "name_key": "rep_name_iec62133_aa",
+    "name": "CE-Certificate-NiMH.pdf",
+    "name_key": "rep_name_ce",
     "title": {
       "zh": "",
       "en": ""
     },
     "category": "test_report",
-    "url": "docs/files/nimh/IEC62133-AA-Report.pdf",
-    "size_kb": 2976,
-    "scopes": [
-      {
-        "type": "chemistry",
-        "key": "nimh"
-      }
-    ]
-  },
-  {
-    "name": "IEC62133-AAA-Report.pdf",
-    "name_key": "rep_name_iec62133_aaa",
-    "title": {
-      "zh": "",
-      "en": ""
-    },
-    "category": "test_report",
-    "url": "docs/files/nimh/IEC62133-AAA-Report.pdf",
-    "size_kb": 3214,
+    "url": "docs/files/nimh/CE-Certificate-NiMH.pdf",
+    "size_kb": 2819,
     "scopes": [
       {
         "type": "chemistry",
