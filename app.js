@@ -118,7 +118,7 @@
 
   function anchor(text, href, className = 'doc-act', download = false) {
     const node = element('a', className, text);
-    node.href = href;
+    node.href = new URL(href, `${location.origin}/`).href;
     node.target = '_blank';
     node.rel = 'noopener noreferrer';
     if (download) node.setAttribute('download', '');
@@ -142,7 +142,7 @@
 
       const flag = document.createElement('img');
       flag.className = 'lang-flag';
-      flag.src = `./assets/flags/${code}.svg`;
+      flag.src = `/assets/flags/${code}.svg`;
       flag.alt = '';
       flag.loading = 'lazy';
 
@@ -231,7 +231,7 @@
     const name = $('lang-trigger-name');
     if (!flag || !name) return;
     const meta = TRANSLATIONS[language] || TRANSLATIONS.en;
-    flag.src = `./assets/flags/${language}.svg`;
+    flag.src = `/assets/flags/${language}.svg`;
     name.textContent = (meta && meta.name) || language;
     document.querySelectorAll('.lang-item').forEach((el) => {
       const active = el.dataset.code === language;
@@ -525,13 +525,13 @@
   function symbolItems(nimh) {
     const list = element('div', 'sym-list');
     const ce = element('div', 'sym-item');
-    ce.append(symImg('assets/symbols/ce-mark.png', 'CE'));
+    ce.append(symImg('/assets/symbols/ce-mark.png', 'CE'));
     const ceText = element('span', 'sym-txt');
     ceText.append(element('span', 'sym-n', c('sym_ce_n')), element('span', 'sym-d', c('sym_ce_d')));
     ce.append(ceText);
 
     const bin = element('div', 'sym-item');
-    bin.append(symImg('assets/symbols/bin-crossed.png', c('sym_bin_n')));
+    bin.append(symImg('/assets/symbols/bin-crossed.png', c('sym_bin_n')));
     const binText = element('span', 'sym-txt');
     binText.append(element('span', 'sym-n', c('sym_bin_n')), element('span', 'sym-d', c('sym_bin_d')));
     bin.append(binText);
@@ -560,7 +560,7 @@
     const nodes = [];
     const warningLabel = valueLine(tag(c('nimh.battery_warning'), 'bad'));
     warningLabel.classList.add('warning-label');
-    warningLabel.append(symImg('assets/symbols/keep-children-away.png', c('keep_children_away')));
+    warningLabel.append(symImg('/assets/symbols/keep-children-away.png', c('keep_children_away')));
     nodes.push(warningLabel);
 
     if (nimh) nodes.push(appendLines(element('p', 'value-line', c('nimh.warning_desc'))));
@@ -794,11 +794,11 @@
       return;
     }
     try {
-      const response = await fetch(`data/${encodeURIComponent(requestedModel)}.json`, { cache: 'no-cache' });
+      const response = await fetch(`/data/${encodeURIComponent(requestedModel)}.json`, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       try {
-        const docRes = await fetch('docs/documents.json', { cache: 'no-cache' });
+        const docRes = await fetch('/docs/documents.json', { cache: 'no-cache' });
         if (docRes.ok) documentsCache = await docRes.json();
       } catch (error) {
         documentsCache = [];
