@@ -1,86 +1,362 @@
 [
   {
+    "name": "nimh-doc.html",
+    "name_key": "",
+    "title": {
+      "zh": "符合性声明",
+      "en": "EU Declaration of Conformity"
+    },
+    "category": "declaration",
+    "url": "https://weiming8077.github.io/docs/nimh-doc.html",
+    "size_kb": 0,
+    "scopes": [
+      {
+        "type": "model",
+        "key": "BY-NM-23AA-0150"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-23AA-0300"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-23AA-0600"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-23AAA-0100"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-23AAA-0150"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-23AAA-0200"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-23AAA-0300"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0100"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-1000"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-1200"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0150"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0200"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0250"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0300"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0400"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0500"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0600"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0700"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AA-0800"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0100"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0150"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0200"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0250"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0300"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0400"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0500"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0600"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-AAA-0700"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-0040"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-0060"
+      },
+      {
+        "type": "model",
+        "key": "BY-NM-0080"
+      }
+    ]
+  },
+  {
+    "name": "li-info.html",
+    "name_key": "",
+    "title": {
+      "zh": "符合性声明",
+      "en": "EU Declaration of Conformity"
+    },
+    "category": "declaration",
+    "url": "https://weiming8077.github.io/docs/li-info.html",
+    "size_kb": 0,
+    "scopes": [
+      {
+        "type": "model",
+        "key": "BY-LI-14-0300"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-14-0500"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-14-0600"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-14-0800"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-18-0800"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-18-1200"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-18-1500"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-18-1800"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-18-2000"
+      },
+      {
+        "type": "model",
+        "key": "BY-LI-18-2200"
+      }
+    ]
+  },
+  {
     "name": "CB-Certificate-14500.pdf",
     "name_key": "rep_name_iec62133",
-    "group": "li",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/li/CB-Certificate-14500.pdf",
     "size_kb": 538,
-    "url": "docs/files/li/CB-Certificate-14500.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "li"
+      }
+    ]
   },
   {
     "name": "EMC-Certificate-LiIon.pdf",
     "name_key": "rep_name_emc",
-    "group": "li",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/li/EMC-Certificate-LiIon.pdf",
     "size_kb": 619,
-    "url": "docs/files/li/EMC-Certificate-LiIon.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "li"
+      }
+    ]
   },
   {
     "name": "EU2023-1542-HeavyMetals-LiIon.pdf",
     "name_key": "rep_name_heavy_metals",
-    "group": "li",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/li/EU2023-1542-HeavyMetals-LiIon.pdf",
     "size_kb": 1274,
-    "url": "docs/files/li/EU2023-1542-HeavyMetals-LiIon.pdf"
-  },
-  {
-    "name": "MSDS-LiIon-14500.pdf",
-    "name_key": "rep_name_msds",
-    "group": "li",
-    "size_kb": 592,
-    "url": "docs/files/li/MSDS-LiIon-14500.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "li"
+      }
+    ]
   },
   {
     "name": "REACH-LiIon.pdf",
     "name_key": "rep_name_reach",
-    "group": "li",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/li/REACH-LiIon.pdf",
     "size_kb": 1167,
-    "url": "docs/files/li/REACH-LiIon.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "li"
+      }
+    ]
   },
   {
     "name": "RoHS-LiIon-Certificate.pdf",
     "name_key": "rep_name_rohs",
-    "group": "li",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/li/RoHS-LiIon-Certificate.pdf",
     "size_kb": 599,
-    "url": "docs/files/li/RoHS-LiIon-Certificate.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "li"
+      }
+    ]
   },
   {
     "name": "Battery-Directive-NiMH.pdf",
     "name_key": "rep_name_battery_directive",
-    "group": "nimh",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/nimh/Battery-Directive-NiMH.pdf",
     "size_kb": 871,
-    "url": "docs/files/nimh/Battery-Directive-NiMH.pdf"
-  },
-  {
-    "name": "CE-Certificate-NiMH.pdf",
-    "name_key": "rep_name_ce",
-    "group": "nimh",
-    "size_kb": 530,
-    "url": "docs/files/nimh/CE-Certificate-NiMH.pdf"
-  },
-  {
-    "name": "EU2023-1542-HeavyMetals-NiMH-SGS.pdf",
-    "name_key": "rep_name_heavy_metals",
-    "group": "nimh",
-    "size_kb": 871,
-    "url": "docs/files/nimh/EU2023-1542-HeavyMetals-NiMH-SGS.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "nimh"
+      }
+    ]
   },
   {
     "name": "IEC62133-AA-Report.pdf",
     "name_key": "rep_name_iec62133_aa",
-    "group": "nimh",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/nimh/IEC62133-AA-Report.pdf",
     "size_kb": 2976,
-    "url": "docs/files/nimh/IEC62133-AA-Report.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "nimh"
+      }
+    ]
   },
   {
     "name": "IEC62133-AAA-Report.pdf",
     "name_key": "rep_name_iec62133_aaa",
-    "group": "nimh",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "test_report",
+    "url": "docs/files/nimh/IEC62133-AAA-Report.pdf",
     "size_kb": 3214,
-    "url": "docs/files/nimh/IEC62133-AAA-Report.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "nimh"
+      }
+    ]
+  },
+  {
+    "name": "MSDS-LiIon-14500.pdf",
+    "name_key": "rep_name_msds",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "msds",
+    "url": "docs/files/li/MSDS-LiIon-14500.pdf",
+    "size_kb": 592,
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "li"
+      }
+    ]
   },
   {
     "name": "MSDS-NiMH-Batteries.pdf",
     "name_key": "rep_name_msds",
-    "group": "nimh",
+    "title": {
+      "zh": "",
+      "en": ""
+    },
+    "category": "msds",
+    "url": "docs/files/nimh/MSDS-NiMH-Batteries.pdf",
     "size_kb": 188,
-    "url": "docs/files/nimh/MSDS-NiMH-Batteries.pdf"
+    "scopes": [
+      {
+        "type": "chemistry",
+        "key": "nimh"
+      }
+    ]
   }
 ]
