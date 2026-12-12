@@ -33,7 +33,8 @@
       sub_reports: '测试报告',
       view_declaration: '查看声明',
       field_capacity: '容量',
-      registered_address: '注册地址'
+      registered_address: '注册地址',
+      complies_regulation: '符合欧盟法规 (EU) 2023/1542'
     },
     en: {
       verify_eyebrow: 'EU Battery Regulation · Product Information',
@@ -49,7 +50,8 @@
       sub_reports: 'Test reports',
       view_declaration: 'View declaration',
       field_capacity: 'Capacity',
-      registered_address: 'Registered address'
+      registered_address: 'Registered address',
+      complies_regulation: 'Complies with EU Regulation (EU) 2023/1542'
     }
   };
 
@@ -281,18 +283,18 @@
     $('status-row').replaceChildren(...chips);
 
     const cells = [
-      [c('bch'), batch.batch, 'verify-batch'],
-      [c('dat'), formatDate(batch.manufacture_date), ''],
-      [c('field_capacity'), (model.capacity_display || '').split(' / ')[0], ''],
-      [c('v'), `${model.nominal_voltage_v} V`, '']
+      [c('bch'), batch.batch, 'verify-batch', false],
+      [c('dat'), formatDate(batch.manufacture_date), '', false],
+      ['', c('complies_regulation'), '', true]
     ];
     const grid = $('verify-grid');
     grid.replaceChildren();
-    cells.forEach(([k, v, idAttr]) => {
-      const cell = element('div', 'verify-cell');
+    cells.forEach(([k, v, idAttr, wide]) => {
+      const cell = element('div', wide ? 'verify-cell wide' : 'verify-cell');
       const val = element('span', 'v', v);
       if (idAttr) val.id = idAttr;
-      cell.append(element('span', 'k', k), val);
+      if (k) cell.append(element('span', 'k', k));
+      cell.append(val);
       grid.append(cell);
     });
 
@@ -510,7 +512,7 @@
       );
       nodes.push(rowEl);
     });
-    return group('g7', 7, c('doc_title'), cf('g7_tail', { n: documents.length }), true, ...nodes);
+    return group('g7', 7, c('doc_title'), cf('g7_tail', { n: documents.length }), false, ...nodes);
   }
 
   function formatDate(value) {
@@ -536,13 +538,12 @@
     const company = model.company || {};
     $('brand').textContent = company.wordmark_main || company.brand || 'BOYAN';
     $('brand-sub').textContent = company.wordmark_sub || 'POWER SUPPLY';
-    $('product-title').textContent = model.sales_model;
+    $('product-title').textContent = `${model.chemistry} ${model.sales_model}`;
     $('product-code').textContent = model.model_code;
     $('footer-company').textContent = `${localizedField(company, 'manufacturer')} · ${c('eu_regulation')}`;
-    $('footer-note').textContent = t('passportNote');
 
     renderVerify();
-    // 重建分组前快照展开状态，避免切换语言时丢失用户已展开的分组（g7 仍默认展开）。
+    // 重建分组前快照展开状态，避免切换语言时丢失用户已展开的分组。
     const groupsEl = $('groups');
     const openState = {};
     groupsEl.querySelectorAll('details.group').forEach((d) => { openState[d.id] = d.hasAttribute('open'); });
@@ -557,6 +558,18 @@
     ];
     groups.forEach((d) => { if (openState[d.id]) d.open = true; });
     groupsEl.replaceChildren(...groups);
+
+    // 手风琴互斥：展开一个板块时自动收起其余已展开的板块（toggle 不冒泡，用捕获阶段）。
+    if (!groupsEl.dataset.accordion) {
+      groupsEl.dataset.accordion = '1';
+      groupsEl.addEventListener('toggle', (event) => {
+        const current = event.target;
+        if (!current.classList || !current.classList.contains('group') || !current.open) return;
+        groupsEl.querySelectorAll('details.group[open]').forEach((other) => {
+          if (other !== current) other.open = false;
+        });
+      }, true);
+    }
 
     const demo = batch.status === 'demo';
     $('demo-banner').hidden = !demo;
