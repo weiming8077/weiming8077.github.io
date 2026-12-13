@@ -15,6 +15,11 @@
     "batches": 1
   },
   {
+    "model_code": "BY-NM-23AAA-0100",
+    "sales_model": "2/3AAA 100mAh",
+    "batches": 1
+  },
+  {
     "model_code": "BY-NM-AA-0100",
     "sales_model": "AA 100mAh",
     "batches": 1
