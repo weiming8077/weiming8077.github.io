@@ -46,6 +46,7 @@
   "due_diligence_report": "不适用 / Not applicable",
   "article_number": "",
   "data_note": "技术参数来自电池型号与重量尺寸对照表",
+  "generator_version": "2026.12.14",
   "company": {
     "manufacturer": "XINXIANG BOYAN POWER SUPPLY CO., LTD",
     "brand": "BOYAN",
@@ -103,7 +104,8 @@
         "11111110110010011110101001111"
       ],
       "qr_file": "23AAA100_20261203.pdf",
-      "qr_pdf": "/qr/23AAA100_20261203.pdf"
+      "qr_pdf": "/qr/23AAA100_20261203.pdf",
+      "qr_sha256": "306f7c47b637d14cbf2fc3d64569ed8a92c2261fa718ae6b9d4e25d56bb528b7"
     }
   ],
   "mass_display": "4.6 ± 0.5 g",
