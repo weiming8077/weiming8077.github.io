@@ -800,7 +800,7 @@
   });
 
   // ---- 二维码 PDF 下载：矩阵由后台随数据下发，前端只按格子画矢量矩形 ----
-  const QR_BODY_MM = 10;        // 二维码本体边长，不含留白
+  const QR_BODY_MM = 53.3;      // 二维码本体边长，与后台标签 PDF 一致（单模块 1.838mm）
   const QR_QUIET_MODULES = 4;   // 四周静默区，印刷厂制版必需
 
   function pdfNumber(value) {
