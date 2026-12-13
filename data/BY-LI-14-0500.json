@@ -34,6 +34,7 @@
   "due_diligence_report": "不适用 / Not applicable",
   "article_number": "",
   "data_note": "技术参数来自电池型号与重量尺寸对照表",
+  "generator_version": "2026.12.14",
   "company": {
     "manufacturer": "Henan Hengyi lithium energy technology Co., Ltd.",
     "brand": "HYLN",
@@ -91,7 +92,8 @@
         "11111110100001100111100000110"
       ],
       "qr_file": "14500-500_20261203.pdf",
-      "qr_pdf": "/qr/14500-500_20261203.pdf"
+      "qr_pdf": "/qr/14500-500_20261203.pdf",
+      "qr_sha256": "0b4556c93eadb6604dce990b3dd56af9049ed97c2190945eb095c4e9688593d5"
     }
   ],
   "mass_display": "16.4 ± 0.5 g",
