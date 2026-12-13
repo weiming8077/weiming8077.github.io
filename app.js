@@ -389,8 +389,7 @@
   function g1Manufacturer(company) {
     const nodes = [
       field(c('s1'), localizedField(company, 'manufacturer')),
-      field(c('registered_address'), localizedField(company, 'legal_address')),
-      field(c('loc'), localizedField(company, 'manufacturing_place'))
+      field(c('registered_address'), localizedField(company, 'legal_address'))
     ];
     if (company.phone) nodes.push(field(c('ph'), company.phone));
     if (company.mobile) nodes.push(field(c('mob'), company.mobile));
@@ -416,7 +415,7 @@
       field(c('v'), `${model.nominal_voltage_v} V`),
       field(c('cap'), model.capacity_display)
     ];
-    if (batch.short_code) nodes.push(field('SN', batch.short_code));
+    if (batch.short_code) nodes.push(field(c('sn'), batch.short_code));
     return { title: c('s2'), tail: cf('g2_tail', { n: nodes.length }), nodes };
   }
 
