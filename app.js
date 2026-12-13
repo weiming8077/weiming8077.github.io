@@ -404,9 +404,9 @@
     const nimh = model.chemistry === 'Ni-MH';
     const nodes = [
       field(c('pn_full'), nimh ? c('nimh.battery_name') : c('pn_v')),
-      field(c('mdl'), model.model_code),
+      field(c('article_number'), model.model_code),
       field(c('cat'), nimhCategory(model)),
-      field(c('sales_model'), model.sales_model),
+      field(c('mdl'), model.sales_model),
       field(c('bch'), batch.batch),
       field(c('dat'), formatDate(batch.manufacture_date)),
       field(c('loc'), localizedField(company, 'manufacturing_place')),
