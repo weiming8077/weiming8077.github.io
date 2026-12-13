@@ -403,9 +403,10 @@
     const company = model.company || {};
     const nimh = model.chemistry === 'Ni-MH';
     const nodes = [
-      field(c('pn'), nimh ? c('nimh.battery_name') : c('pn_v')),
+      field(c('pn_full'), nimh ? c('nimh.battery_name') : c('pn_v')),
+      field(c('mdl'), model.model_code),
       field(c('cat'), nimhCategory(model)),
-      field(c('mdl'), model.sales_model),
+      field(c('sales_model'), model.sales_model),
       field(c('bch'), batch.batch),
       field(c('dat'), formatDate(batch.manufacture_date)),
       field(c('loc'), localizedField(company, 'manufacturing_place')),
@@ -415,7 +416,6 @@
       field(c('v'), `${model.nominal_voltage_v} V`),
       field(c('cap'), model.capacity_display)
     ];
-    if (batch.short_code) nodes.push(field(c('sn'), batch.short_code));
     return { title: c('s2'), tail: cf('g2_tail', { n: nodes.length }), nodes };
   }
 
@@ -701,7 +701,8 @@
     $('brand').textContent = company.wordmark_main || company.brand || 'BOYAN';
     $('brand-sub').textContent = company.wordmark_sub || 'POWER SUPPLY';
     $('product-title').textContent = `${model.chemistry} ${model.sales_model}`;
-    $('product-code').textContent = model.model_code;
+    // 首页标题下方显示序列号；型号编码移到“电池识别”板块。
+    $('product-code').textContent = batch.short_code ? `${c('sn')} ${batch.short_code}` : model.model_code;
     $('footer-company').textContent = `${localizedField(company, 'manufacturer')} · ${c('eu_regulation')}`;
 
     const BUILTIN_RENDERERS = {
