@@ -770,8 +770,8 @@
     $('demo-banner').hidden = !demo;
     $('demo-title').textContent = demo ? t('demo') : '';
     $('demo-note').textContent = demo ? t('demoNote') : '';
-    // 二维码下载：只有数据里带矩阵时才出现，避免点了没有反应。
-    $('download-qr').hidden = !(Array.isArray(batch.qr_matrix) && batch.qr_matrix.length);
+    // 二维码下载：只有数据里带二维码文件时才出现，避免点了没有反应。
+    $('download-qr').hidden = !batch.qr_pdf;
   }
 
   function fail(key) {
@@ -799,67 +799,16 @@
     printGroupStates = null;
   });
 
-  // ---- 二维码 PDF 下载：矩阵由后台随数据下发，前端只按格子画矢量矩形 ----
-  const QR_BODY_MM = 53.3;      // 二维码本体边长，与后台标签 PDF 一致（单模块 1.838mm）
-  const QR_QUIET_MODULES = 4;   // 四周静默区，印刷厂制版必需
-
-  function pdfNumber(value) {
-    return Number(value.toFixed(4)).toString();
-  }
-
-  function qrPdfBytes(matrix) {
-    const modules = matrix.length;
-    const modulePt = (QR_BODY_MM / modules) * 72 / 25.4;
-    const quietPt = QR_QUIET_MODULES * modulePt;
-    const sizePt = modules * modulePt + quietPt * 2;
-    const ops = ['0 0 0 rg'];
-    matrix.forEach((row, rowIndex) => {
-      let runStart = -1;
-      for (let col = 0; col <= modules; col += 1) {
-        const dark = col < modules && row.charAt(col) === '1';
-        if (dark && runStart < 0) runStart = col;
-        if (!dark && runStart >= 0) {
-          const left = quietPt + runStart * modulePt;
-          const bottom = sizePt - quietPt - (rowIndex + 1) * modulePt;
-          const width = (col - runStart) * modulePt;
-          ops.push(`${pdfNumber(left)} ${pdfNumber(bottom)} ${pdfNumber(width)} ${pdfNumber(modulePt)} re f`);
-          runStart = -1;
-        }
-      }
-    });
-    const stream = ops.join('\n');
-    const objects = [
-      '<< /Type /Catalog /Pages 2 0 R >>',
-      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfNumber(sizePt)} ${pdfNumber(sizePt)}] /Resources << >> /Contents 4 0 R >>`,
-      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
-    ];
-    let pdf = '%PDF-1.4\n';
-    const offsets = [];
-    objects.forEach((body, index) => {
-      offsets.push(pdf.length);
-      pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
-    });
-    const xrefStart = pdf.length;
-    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-    offsets.forEach((offset) => { pdf += `${String(offset).padStart(10, '0')} 00000 n \n`; });
-    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
-    const bytes = new Uint8Array(pdf.length);
-    for (let index = 0; index < pdf.length; index += 1) bytes[index] = pdf.charCodeAt(index) & 0xff;
-    return bytes;
-  }
-
+  // ---- 二维码 PDF：后台已生成真实静态文件，前端只做跳转下载 ----
+  // 微信内置浏览器不支持 blob: 地址（会显示“此链接无效”），必须指向真实文件。
   function downloadQrPdf() {
-    if (!batch || !Array.isArray(batch.qr_matrix) || !batch.qr_matrix.length) return;
-    const blob = new Blob([qrPdfBytes(batch.qr_matrix)], { type: 'application/pdf' });
-    const href = URL.createObjectURL(blob);
+    if (!batch || !batch.qr_pdf) return;
     const link = document.createElement('a');
-    link.href = href;
-    link.download = batch.qr_file || 'battery-qr.pdf';
+    link.href = batch.qr_pdf;
+    link.download = batch.qr_file || '';
     document.body.append(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 4000);
   }
 
   async function load() {
