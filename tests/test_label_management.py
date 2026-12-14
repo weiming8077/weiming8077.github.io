@@ -195,6 +195,119 @@ class LabelOrderTests(unittest.TestCase):
             assert response.status_code == 403
 
 
+class LabelMaintenanceTests(unittest.TestCase):
+    """版号与订单的修改 / 删除（面板上那两个按钮背后的接口）。"""
+
+    def test_editor_can_change_code_and_name(self):
+        account = _account('editor')
+        with TestClient(app) as session_client:
+            _login(session_client, account)
+            label = session_client.post(
+                '/api/labels',
+                json={'code': f'BZ-{uuid.uuid4().hex[:6].upper()}', 'name': '旧名称', 'short_code': _short_code()},
+            ).json()
+            other = session_client.post(
+                '/api/labels',
+                json={'code': f'BZ-{uuid.uuid4().hex[:6].upper()}', 'name': '另一个', 'short_code': _short_code()},
+            ).json()
+
+            new_code = f'BZ-{uuid.uuid4().hex[:6].upper()}'
+            response = session_client.patch(
+                f"/api/labels/{label['id']}", json={'code': f'  {new_code.lower()} ', 'name': '新名称'}
+            )
+            assert response.status_code == 200, response.text
+            updated = response.json()
+            # 展示保留录入时的写法（只去首尾空格），查重按规范化后的值
+            assert updated['code'] == new_code.lower()
+            assert updated['name'] == '新名称'
+
+            conflict = session_client.patch(f"/api/labels/{other['id']}", json={'code': new_code})
+            assert conflict.status_code == 409
+
+    def test_editor_can_edit_order_fields(self):
+        account = _account('editor')
+        printer_id = _printer()
+        other_printer = _printer()
+        with TestClient(app) as session_client:
+            _login(session_client, account)
+            label = session_client.post(
+                '/api/labels',
+                json={'code': f'BZ-{uuid.uuid4().hex[:6].upper()}', 'name': '标签', 'short_code': _short_code()},
+            ).json()
+            order = session_client.post(
+                '/api/labels/orders',
+                json={'label_id': label['id'], 'quantity': 1000, 'printer_id': printer_id, 'order_date': '2026-12-01'},
+            ).json()
+            response = session_client.patch(
+                f"/api/labels/orders/{order['id']}",
+                json={'quantity': 2000, 'order_date': '2026-12-08', 'printer_id': other_printer},
+            )
+            assert response.status_code == 200, response.text
+            payload = response.json()
+            assert payload['quantity'] == 2000
+            assert payload['order_date'] == '2026-12-08'
+            assert payload['printer_id'] == other_printer
+
+    def test_editor_can_delete_order(self):
+        account = _account('editor')
+        printer_id = _printer()
+        with TestClient(app) as session_client:
+            _login(session_client, account)
+            label = session_client.post(
+                '/api/labels',
+                json={'code': f'BZ-{uuid.uuid4().hex[:6].upper()}', 'name': '标签', 'short_code': _short_code()},
+            ).json()
+            order = session_client.post(
+                '/api/labels/orders',
+                json={'label_id': label['id'], 'quantity': 500, 'printer_id': printer_id},
+            ).json()
+            removed = session_client.delete(f"/api/labels/orders/{order['id']}")
+            assert removed.status_code == 204
+            listing = session_client.get(f"/api/labels/{label['id']}/orders").json()['items']
+            assert [item['id'] for item in listing] == []
+
+    def test_editor_can_delete_label_with_orders(self):
+        account = _account('editor')
+        printer_id = _printer()
+        with TestClient(app) as session_client:
+            _login(session_client, account)
+            label = session_client.post(
+                '/api/labels',
+                json={'code': f'BZ-{uuid.uuid4().hex[:6].upper()}', 'name': '标签', 'short_code': _short_code()},
+            ).json()
+            session_client.post(
+                '/api/labels/orders',
+                json={'label_id': label['id'], 'quantity': 700, 'printer_id': printer_id},
+            )
+            removed = session_client.delete(f"/api/labels/{label['id']}")
+            assert removed.status_code == 204
+            assert session_client.get(f"/api/labels/{label['id']}").status_code == 404
+            assert session_client.get(f"/api/labels/{label['id']}/orders").json()['items'] == []
+
+    def test_printer_cannot_delete_or_edit(self):
+        printer_id = _printer()
+        editor = _account('editor')
+        with TestClient(app) as session_client:
+            _login(session_client, editor)
+            label = session_client.post(
+                '/api/labels',
+                json={'code': f'BZ-{uuid.uuid4().hex[:6].upper()}', 'name': '标签', 'short_code': _short_code()},
+            ).json()
+            order = session_client.post(
+                '/api/labels/orders',
+                json={'label_id': label['id'], 'quantity': 300, 'printer_id': printer_id},
+            ).json()
+
+        printer_account = _account('printer', printer_id)
+        with TestClient(app) as printer_client:
+            _login(printer_client, printer_account)
+            assert printer_client.delete(f"/api/labels/{label['id']}").status_code == 403
+            assert printer_client.delete(f"/api/labels/orders/{order['id']}").status_code == 403
+            assert printer_client.patch(
+                f"/api/labels/orders/{order['id']}", json={'quantity': 1}
+            ).status_code == 403
+
+
 def tearDownModule():
     from tests.label_test_utils import cleanup
 
