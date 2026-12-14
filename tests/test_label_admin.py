@@ -48,6 +48,12 @@ class LabelAdminTests(unittest.TestCase):
         assert account['role'] == 'printer'
         assert account['printer_id'] == printer['id']
 
+    def test_preview_serves_label_assets(self):
+        # 本地预览走根路径白名单；漏掉 labels.js/labels.css 会让暗门在本地失效
+        client = admin_client()
+        assert client.get('/labels.js').status_code == 200
+        assert client.get('/labels.css').status_code == 200
+
     def test_printer_account_requires_printer_binding(self):
         client = admin_client()
         response = client.post(
