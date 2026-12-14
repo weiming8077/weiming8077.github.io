@@ -42,6 +42,9 @@ def cmd_add_account(args) -> int:
     if args.role == 'printer' and not args.printer_id:
         print('印刷厂账号必须指定 --printer-id')
         return 1
+    if args.role == 'sales' and args.printer_id:
+        print('业务账号不能指定 --printer-id')
+        return 1
     schema.create_account(args.username, args.password, args.role, args.printer_id)
     print('已创建账号：', args.username, '角色：', args.role)
     return 0
@@ -97,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser('add-account', help='新增账号')
     p.add_argument('--username', required=True)
     p.add_argument('--password', required=True)
-    p.add_argument('--role', choices=['admin', 'editor', 'printer'], default='editor')
+    p.add_argument('--role', choices=['admin', 'editor', 'printer', 'sales'], default='editor')
     p.add_argument('--printer-id', type=int, default=None)
     p.set_defaults(func=cmd_add_account)
 
