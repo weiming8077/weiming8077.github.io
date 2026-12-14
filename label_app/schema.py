@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS lc_account (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('admin','editor','printer')),
+    role TEXT NOT NULL CHECK (role IN ('admin','editor','printer','sales')),
     printer_id INTEGER REFERENCES printer(id),
     active INTEGER NOT NULL DEFAULT 1,
     failed_count INTEGER NOT NULL DEFAULT 0,
@@ -85,10 +85,42 @@ CREATE INDEX IF NOT EXISTS idx_lc_order_printer ON lc_order(printer_id);
 """
 
 
+def _migrate_account_roles(conn: sqlite3.Connection) -> None:
+    """旧库通过整表复制扩展角色约束，保留账号 ID、密码和锁定状态。"""
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'lc_account'"
+    ).fetchone()
+    if not row or "'sales'" in row['sql']:
+        return
+    conn.execute('BEGIN IMMEDIATE')
+    conn.execute("""
+        CREATE TABLE lc_account_sales_migration (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL CHECK (role IN ('admin','editor','printer','sales')),
+            printer_id INTEGER REFERENCES printer(id),
+            active INTEGER NOT NULL DEFAULT 1,
+            failed_count INTEGER NOT NULL DEFAULT 0,
+            locked_until REAL NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+        )
+    """)
+    conn.execute("""
+        INSERT INTO lc_account_sales_migration
+            (id, username, password_hash, role, printer_id, active, failed_count, locked_until, created_at)
+        SELECT id, username, password_hash, role, printer_id, active, failed_count, locked_until, created_at
+        FROM lc_account
+    """)
+    conn.execute('DROP TABLE lc_account')
+    conn.execute('ALTER TABLE lc_account_sales_migration RENAME TO lc_account')
+
+
 def init_tables() -> None:
     with db() as conn:
         conn.executescript(SCHEMA)
         conn.executescript(INDEXES)
+        _migrate_account_roles(conn)
 
 
 def normalize_code(code: str) -> str:
