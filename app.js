@@ -703,6 +703,12 @@
     $('product-title').textContent = `${model.chemistry} ${model.sales_model}`;
     // 首页标题下方显示序列号；型号编码移到“电池识别”板块。
     $('product-code').textContent = batch.short_code ? `${c('sn')} ${batch.short_code}` : model.model_code;
+    // 版号管理入口读取当前批次（labels.js），不改变任何既有渲染逻辑。
+    window.__BOYAN_CONTEXT__ = {
+      model_code: model.model_code || '',
+      batch: batch.batch || '',
+      short_code: batch.short_code || ''
+    };
     $('footer-company').textContent = `${localizedField(company, 'manufacturer')} · ${c('eu_regulation')}`;
 
     const BUILTIN_RENDERERS = {
