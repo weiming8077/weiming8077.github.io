@@ -7,11 +7,14 @@
   <meta name="theme-color" content="#0d7e9e">
   <meta name="description" content="BOYAN battery digital product information">
   <title>BOYAN — Battery information</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./logic.js" defer></script>
-  <script src="./translations.js" defer></script>
-  <script src="./content.js" defer></script>
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/labels.css?v=20261215-2">
+  <script src="/logic.js" defer></script>
+  <script src="/translations.js" defer></script>
+  <script src="/content.js" defer></script>
+  <script src="/content_extra.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/labels.js?v=20261215-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to product information</a>
@@ -21,6 +24,7 @@
         <strong id="brand">BOYAN</strong><span id="brand-sub">POWER SUPPLY</span>
       </div>
       <div class="top-actions">
+        <button id="download-qr" class="qr-button" type="button" aria-label="下载二维码" title="下载二维码" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
         <button id="print" class="print-button" type="button" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span class="sr-only" id="print-label">Print / save</span></button>
         <div class="language-control">
           <span class="sr-only" id="language-label">Language</span>
