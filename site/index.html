@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0d7e9e">
+  <meta name="description" content="BOYAN battery digital product information">
+  <title>BOYAN — Battery information</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/labels.css">
+  <script src="/logic.js" defer></script>
+  <script src="/translations.js" defer></script>
+  <script src="/content.js" defer></script>
+  <script src="/content_extra.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/labels.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to product information</a>
+  <div class="main">
+    <header class="topbar">
+      <div class="wordmark" aria-label="BOYAN Power Supply">
+        <strong id="brand">BOYAN</strong><span id="brand-sub">POWER SUPPLY</span>
+      </div>
+      <div class="top-actions">
+        <button id="download-qr" class="qr-button" type="button" aria-label="下载二维码" title="下载二维码" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
+        <button id="print" class="print-button" type="button" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span class="sr-only" id="print-label">Print / save</span></button>
+        <div class="language-control">
+          <span class="sr-only" id="language-label">Language</span>
+          <div class="lang-dropdown" id="lang-dropdown">
+            <button type="button" class="lang-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="language-label lang-trigger-name">
+              <img class="lang-flag" id="lang-trigger-flag" alt="">
+              <span class="lang-trigger-name" id="lang-trigger-name"></span>
+              <span class="lang-arrow" aria-hidden="true"></span>
+            </button>
+            <div class="lang-panel" id="lang-panel" role="listbox" aria-labelledby="language-label" hidden></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="demo-banner" class="demo-banner" role="note" hidden>
+      <strong id="demo-title"></strong>
+      <span id="demo-note"></span>
+    </div>
+
+    <main id="content">
+      <div id="loading" class="status-view" role="status">
+        <span class="loader" aria-hidden="true"></span>
+        <p id="loading-text">Loading product information…</p>
+      </div>
+
+      <section id="error" class="status-view error-view" role="alert" hidden>
+        <span class="error-code">ERR / DATA</span>
+        <h1 id="error-title"></h1>
+        <p id="error-message"></p>
+      </section>
+
+      <article id="product" hidden>
+        <section class="verify" id="top">
+          <div class="verify-band">
+            <span class="eyebrow" id="product-eyebrow"></span>
+            <span class="ce-pill" id="ce-pill"></span>
+          </div>
+          <div class="verify-body">
+            <h1 class="product-name" id="product-title"></h1>
+            <div class="product-code" id="product-code"></div>
+            <div class="status-row" id="status-row"></div>
+            <div class="verify-grid" id="verify-grid"></div>
+          </div>
+          <div class="verify-hint" id="verify-hint"></div>
+        </section>
+
+        <div id="groups"></div>
+
+        <footer class="foot">
+          <p id="footer-company"></p>
+        </footer>
+      </article>
+    </main>
+  </div>
+  <noscript><div class="noscript">JavaScript is required to load this product information.</div></noscript>
+</body>
+</html>
