@@ -193,3 +193,9 @@ class LabelOrderTests(unittest.TestCase):
                 f"/api/labels/orders/{order['id']}", json={'arrived': True}
             )
             assert response.status_code == 403
+
+
+def tearDownModule():
+    from tests.label_test_utils import cleanup
+
+    cleanup()
