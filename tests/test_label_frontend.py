@@ -99,6 +99,40 @@ class LabelPanelTests(unittest.TestCase):
         self.assertFalse(page.locator('.labels-orders input[type=checkbox]').is_disabled())
         page.close()
 
+    def test_editor_sees_edit_and_delete_controls(self):
+        page = self._page(ACCOUNT_EDITOR, direct=True)
+        page.fill('#labels-overlay input[name=username]', 'zhang')
+        page.fill('#labels-overlay input[name=password]', 'Passw0rd!')
+        page.click('#labels-overlay button[type=submit]')
+        page.wait_for_selector('.labels-card')
+        actions = page.locator('.labels-card-actions .labels-btn')
+        self.assertEqual(actions.count(), 2)
+        self.assertTrue(page.locator('.labels-card-actions .labels-danger').is_visible())
+        self.assertEqual(page.locator('.labels-order-actions .labels-danger').count(), 1)
+
+        actions.first.click()
+        self.assertTrue(page.locator('.labels-edit').is_visible())
+        self.assertEqual(page.locator('.labels-edit input[name=code]').input_value(), 'BY-2026-001')
+        page.close()
+
+    def test_panel_is_full_screen_with_touch_sized_controls(self):
+        page = self._page(ACCOUNT_EDITOR, direct=True)
+        page.fill('#labels-overlay input[name=username]', 'zhang')
+        page.fill('#labels-overlay input[name=password]', 'Passw0rd!')
+        page.click('#labels-overlay button[type=submit]')
+        page.wait_for_selector('.labels-card')
+        sheet = page.locator('.labels-sheet').bounding_box()
+        self.assertGreaterEqual(sheet['height'], 880)
+        font_size = page.locator('.labels-card .labels-code').evaluate(
+            'node => parseFloat(getComputedStyle(node).fontSize)'
+        )
+        self.assertGreaterEqual(font_size, 17)
+        height = page.locator('.labels-card-actions .labels-btn').first.evaluate(
+            'node => node.getBoundingClientRect().height'
+        )
+        self.assertGreaterEqual(height, 44)
+        page.close()
+
     def test_printer_sees_readonly_view(self):
         page = self._page(ACCOUNT_PRINTER, direct=True)
         page.fill('#labels-overlay input[name=username]', 'print_x')
@@ -107,6 +141,8 @@ class LabelPanelTests(unittest.TestCase):
         page.wait_for_selector('.labels-card')
         self.assertEqual(page.locator('.labels-form.labels-new').count(), 0)
         self.assertTrue(page.locator('.labels-orders input[type=checkbox]').is_disabled())
+        self.assertEqual(page.locator('.labels-card-actions').count(), 0)
+        self.assertEqual(page.locator('.labels-order-actions').count(), 0)
         page.close()
 
     def test_public_page_has_no_extra_layout_element(self):
