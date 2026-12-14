@@ -123,3 +123,9 @@ class LabelImageTests(unittest.TestCase):
                 files={'file': ('note.txt', b'not an image', 'text/plain')},
             )
             assert response.status_code == 422
+
+
+def tearDownModule():
+    from tests.label_test_utils import cleanup
+
+    cleanup()
