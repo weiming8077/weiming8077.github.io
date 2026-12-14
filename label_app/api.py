@@ -387,10 +387,12 @@ def create_printer(body: PrinterBody, request: Request):
 @router.post('/accounts', status_code=201)
 def create_account(body: AccountBody, request: Request):
     _require_admin(request)
-    if body.role not in ('admin', 'editor', 'printer'):
+    if body.role not in ('admin', 'editor', 'printer', 'sales'):
         raise HTTPException(status_code=422, detail='角色不合法')
     if body.role == 'printer' and not body.printer_id:
         raise HTTPException(status_code=422, detail='印刷厂账号必须绑定印刷厂')
+    if body.role == 'sales' and body.printer_id:
+        raise HTTPException(status_code=422, detail='业务账号不能绑定印刷厂')
     if schema.get_account(body.username):
         raise HTTPException(status_code=409, detail='账号已存在')
     account_id = schema.create_account(body.username, body.password, body.role, body.printer_id)
