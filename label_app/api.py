@@ -27,6 +27,7 @@ class LabelBody(BaseModel):
 
 
 class LabelPatch(BaseModel):
+    code: str | None = None
     name: str | None = None
     plate_date: str | None = None
     status: str | None = None
@@ -44,7 +45,9 @@ class OrderBody(BaseModel):
 class OrderPatch(BaseModel):
     arrived: bool | None = None
     arrived_at: str | None = None
-    quantity: int | None = None
+    quantity: int | None = Field(default=None, ge=0)
+    order_date: str | None = None
+    printer_id: int | None = None
     note: str | None = None
 
 
@@ -201,7 +204,21 @@ def patch_label(label_id: int, body: LabelPatch, request: Request):
         row = conn.execute('SELECT * FROM lc_label WHERE id = ?', (label_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail='版号不存在')
-        updates = {k: v for k, v in body.dict(exclude_none=True).items() if k in {'name', 'plate_date', 'status', 'note'}}
+        updates = {
+            k: v for k, v in body.dict(exclude_none=True).items()
+            if k in {'code', 'name', 'plate_date', 'status', 'note'}
+        }
+        if 'code' in updates:
+            normalized = schema.normalize_code(updates['code'])
+            if not normalized:
+                raise HTTPException(status_code=422, detail='版号不能为空')
+            conflict = conn.execute(
+                'SELECT 1 FROM lc_label WHERE code_norm = ? AND id <> ?', (normalized, label_id)
+            ).fetchone()
+            if conflict:
+                raise HTTPException(status_code=409, detail='版号已存在')
+            updates['code'] = str(updates['code']).strip()
+            updates['code_norm'] = normalized
         if updates:
             assignments = ', '.join(f'{key} = ?' for key in updates)
             conn.execute(
@@ -214,6 +231,35 @@ def patch_label(label_id: int, body: LabelPatch, request: Request):
         json.dumps(_label_row(row), ensure_ascii=False), json.dumps(_label_row(updated), ensure_ascii=False),
     )
     return _label_row(updated)
+
+
+@router.delete('/{label_id}', status_code=204)
+def delete_label(label_id: int, request: Request):
+    """删除版号：订单与图片一并删除（图片文件同时清理），删除前快照写入审计。"""
+    account = _require_editor(request)
+    from admin.db import db
+
+    from .images import IMAGE_ROOT
+
+    with db() as conn:
+        row = conn.execute('SELECT * FROM lc_label WHERE id = ?', (label_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail='版号不存在')
+        orders = conn.execute('SELECT * FROM lc_order WHERE label_id = ?', (label_id,)).fetchall()
+        conn.execute('DELETE FROM lc_order WHERE label_id = ?', (label_id,))
+        conn.execute('DELETE FROM lc_label_image WHERE label_id = ?', (label_id,))
+        conn.execute('DELETE FROM lc_label WHERE id = ?', (label_id,))
+    folder = IMAGE_ROOT / str(label_id)
+    if folder.exists():
+        import shutil
+
+        shutil.rmtree(folder, ignore_errors=True)
+    before = json.dumps(
+        {'label': _label_row(row), 'orders': [_order_row(item) for item in orders]},
+        ensure_ascii=False,
+    )
+    schema.audit(account['username'], 'label.delete', 'label', label_id, before, '')
+    return Response(status_code=204)
 
 
 def _order_row(row) -> dict:
@@ -287,6 +333,13 @@ def patch_order(order_id: int, body: OrderPatch, request: Request):
             updates['arrived_at'] = body.arrived_at
         if body.quantity is not None:
             updates['quantity'] = body.quantity
+        if body.order_date is not None:
+            updates['order_date'] = body.order_date
+        if body.printer_id is not None:
+            exists = conn.execute('SELECT 1 FROM printer WHERE id = ?', (body.printer_id,)).fetchone()
+            if not exists:
+                raise HTTPException(status_code=422, detail='印刷厂不存在')
+            updates['printer_id'] = body.printer_id
         if body.note is not None:
             updates['note'] = body.note
         if updates:
@@ -298,6 +351,23 @@ def patch_order(order_id: int, body: OrderPatch, request: Request):
         json.dumps(_order_row(row), ensure_ascii=False), json.dumps(_order_row(updated), ensure_ascii=False),
     )
     return _order_row(updated)
+
+
+@router.delete('/orders/{order_id}', status_code=204)
+def delete_order(order_id: int, request: Request):
+    account = _require_editor(request)
+    from admin.db import db
+
+    with db() as conn:
+        row = conn.execute('SELECT * FROM lc_order WHERE id = ?', (order_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail='订单不存在')
+        conn.execute('DELETE FROM lc_order WHERE id = ?', (order_id,))
+    schema.audit(
+        account['username'], 'order.delete', 'order', order_id,
+        json.dumps(_order_row(row), ensure_ascii=False), '',
+    )
+    return Response(status_code=204)
 
 
 @router.get('/printers/list')
