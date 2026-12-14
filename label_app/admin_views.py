@@ -102,7 +102,7 @@ def dashboard(request: Request):
 <table><tr><th>账号</th><th>角色</th><th>印刷厂ID</th><th>状态</th></tr>{account_rows}</table>
 <form method="post" action="/labels-admin/accounts">
 <input name="username" placeholder="账号" required><input name="password" type="password" placeholder="初始密码" required>
-<select name="role"><option value="editor">公司编辑</option><option value="admin">管理员</option><option value="printer">印刷厂</option></select>
+<select name="role"><option value="editor">公司编辑</option><option value="admin">管理员</option><option value="printer">印刷厂</option><option value="sales">业务</option></select>
 <select name="printer_id"><option value="">不绑定</option>{printer_options}</select>
 <button type="submit">创建账号</button></form>
 <p class="muted">印刷厂账号必须绑定印刷厂；该类账号仅可查看自家订单。</p>
@@ -128,11 +128,13 @@ def add_account(
     printer_id: str = Form(''),
 ):
     _admin_user(request)
-    if role not in ('admin', 'editor', 'printer'):
+    if role not in ('admin', 'editor', 'printer', 'sales'):
         raise HTTPException(status_code=422, detail='角色不合法')
     bound = int(printer_id) if printer_id else None
     if role == 'printer' and not bound:
         raise HTTPException(status_code=422, detail='印刷厂账号必须绑定印刷厂')
+    if role == 'sales' and bound:
+        raise HTTPException(status_code=422, detail='业务账号不能绑定印刷厂')
     if schema.get_account(username):
         raise HTTPException(status_code=409, detail='账号已存在')
     schema.create_account(username, password, role, bound)
